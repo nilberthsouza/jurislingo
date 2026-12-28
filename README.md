@@ -1,0 +1,55 @@
+# Jurislingo
+
+Estudo de Direito em lições curtas, no estilo Duolingo. Site 100% estático (HTML, CSS e JavaScript puros): não precisa de build nem de servidor.
+
+## Conteúdo
+
+| Trilha | Lições | Questões |
+|---|---|---|
+| Direito Administrativo | 10 | 330 |
+| Direito Constitucional | 10 | 330 |
+| Direito Penal | 11 | 363 |
+| Direito Processual Penal | 10 | 330 |
+
+Cada lição tem 33 questões e 3 cartões de teoria colocados no meio delas.
+
+## Como funciona
+
+- **Cartões de teoria** aparecem antes de cada bloco de questões, explicando os conceitos que serão cobrados.
+- **Múltipla escolha**: a resposta muda de posição a cada vez que a questão aparece.
+- **Associação**: ligue cada conceito à sua descrição.
+- **Complete a palavra que falta**: digite o termo (acentos e maiúsculas são ignorados).
+- **Repetição espaçada** (sistema de caixas): acertar sobe a questão de caixa e aumenta o intervalo até a próxima revisão (1, 2, 4, 8, 16, 32 dias). Errar devolve a questão à caixa 0, e o intervalo de quem tem histórico de erros cresce mais devagar. O sorteio da **Revisão inteligente** pesa o número de erros: o que você mais erra aparece mais vezes. Questões erradas na lição também voltam ao final da própria sessão e questões fracas de lições anteriores entram misturadas nas novas.
+- O progresso (XP, sequência de dias, estrelas, histórico de erros) fica salvo no `localStorage` do navegador.
+
+## Publicar no GitHub Pages
+
+1. Crie um repositório no GitHub e envie estes arquivos para a raiz (branch `main`).
+2. Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`.
+3. Em alguns minutos o site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+Para testar localmente: `python -m http.server 8000` e abra `http://localhost:8000`.
+
+## Estrutura
+
+```
+index.html      página única
+style.css       estilos (claro/escuro automático)
+engine.js       geração das questões e repetição espaçada
+app.js          interface
+data/*.js       conteúdo de cada trilha
+tools/validate.js   confere contagens e regras (node tools/validate.js)
+```
+
+## Editar ou ampliar o conteúdo
+
+Cada lição em `data/*.js` tem:
+
+- `i`: lista de pares `["Conceito", "Descrição"]`. Cada grupo de 4 pares vira um cartão de teoria e gera 8 questões de múltipla escolha e 1 de associação.
+- `c`: frases com lacunas no formato `[[resposta]]`. Respostas alternativas se separam por `|`: `[[3|três]]`. Pode haver mais de uma lacuna por frase.
+
+Depois de editar, rode `node tools/validate.js` para garantir pelo menos 25 questões por lição e 10 lições por trilha. Não troque a ordem dos itens de uma lição já em uso, porque o histórico de revisão é indexado pela posição.
+
+## Aviso
+
+O conteúdo é material de estudo, resumido e baseado na legislação e na jurisprudência vigentes na elaboração. Valores, prazos e entendimentos mudam: confira sempre o texto atualizado da lei e a orientação da banca do seu concurso.
