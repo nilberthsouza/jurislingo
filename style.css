@@ -134,3 +134,16 @@ dialog { border: 0; border-radius: var(--radius); background: var(--card); color
 dialog::backdrop { background: rgba(0,0,0,.5); }
 dialog h3 { margin-top: 0; }
 .row { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
+
+/* Níveis das lições */
+.hero small.legend { margin-top: 8px; opacity: .85; font-size: 12px; line-height: 1.4; }
+.node.r2 { background: #f59f00; }
+.node.r3 { background: linear-gradient(#4dabf7, #1971c2); box-shadow: 0 6px 0 rgba(0,0,0,.25), 0 0 0 4px #a5d8ff; font-size: 34px; }
+.node.r4 { background: linear-gradient(#ffd43b, #f08c00); box-shadow: 0 6px 0 rgba(0,0,0,.25), 0 0 0 4px #fff3bf, 0 0 18px 4px rgba(255,212,59,.7); font-size: 34px; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.theory dd { white-space: pre-line; }
+.prompt { white-space: pre-line; }
+.writeline { text-align: center; line-height: 1.6; }
+.cloze input { max-width: 100%; }
+.tag.lv { color: #f59f00; }
+.lvmsg { font-weight: 700; margin: 6px 0 0; }
+.lvmsg.lv2 { color: #f08c00; } .lvmsg.lv3 { color: #1971c2; } .lvmsg.lv4 { color: #e67700; }

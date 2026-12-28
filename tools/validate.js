@@ -5,6 +5,8 @@ const sandbox = { window: {}, globalThis: {} };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 for (const f of ["adm", "constitucional", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", f + ".js"), "utf8"), sandbox);
+for (const f of ["adm", "con", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", "casos-" + f + ".js"), "utf8"), sandbox);
+global.CASES = sandbox.window.CASES;
 const E = require(path.join(root, "engine.js"));
 const TR = sandbox.window.TRACKS;
 const qmap = E.buildAll(TR);
@@ -39,8 +41,36 @@ for (const tr of TR) {
         if (E.check(q, blanks.map(() => "zzz"))) bad(`${q.id} aceita lixo`);
       }
     }));
+    // níveis 2 a 4: casos práticos e escrita
+    const cs = (sandbox.window.CASES[tr.id] || [])[li] || [];
+    if (cs.length !== 6) bad(`${L.id} deve ter 6 casos, tem ${cs.length}`);
+    const cterms = new Set();
+    cs.forEach(([t, sit, ex]) => {
+      if (!terms.has(t)) bad(`${L.id} caso com conceito inexistente: ${t}`);
+      if (cterms.has(t)) bad(`${L.id} dois casos para o mesmo conceito: ${t}`);
+      cterms.add(t);
+      if (!sit || !ex) bad(`${L.id} caso vazio (${t})`);
+    });
+    for (const lv of [2, 3, 4]) {
+      const n = new Set();
+      L.levels[lv].forEach((r) => r.qs.forEach((q) => {
+        n.add(q.id);
+        if (q.kind === "mc") {
+          if (new Set(q.options).size !== q.options.length) bad(`${q.id} opções repetidas`);
+          if (!q.options.includes(q.answer)) bad(`${q.id} sem resposta`);
+          if (!q.fixed && q.options.length !== 4) bad(`${q.id} não tem 4 opções`);
+        }
+        if (q.kind === "write") {
+          if (!E.check(q, [q.parts[0].a[0]])) bad(`${q.id} resposta própria rejeitada`);
+          if (E.check(q, ["zzz"])) bad(`${q.id} aceita lixo`);
+        }
+      }));
+      if (n.size < 25 && lv !== 4) bad(`${L.id} nível ${lv} tem só ${n.size} questões`);
+      if (n.size < 20) bad(`${L.id} nível ${lv} tem só ${n.size} questões`);
+      L.levelSizes = (L.levelSizes || {}); L.levelSizes[lv] = n.size;
+    }
     tq += L.count;
-    console.log(`${tr.id} L${String(li + 1).padStart(2)} ${String(L.count).padStart(3)} questões (mc ${kinds.mc}, assoc ${kinds.match}, lacunas ${kinds.cloze}) · ${L.rounds.length} cartões · ${L.t}`);
+    console.log(`${tr.id} L${String(li + 1).padStart(2)} ${String(L.count).padStart(3)} questões (mc ${kinds.mc}, assoc ${kinds.match}, lacunas ${kinds.cloze}) · ${L.rounds.length} cartões · níveis 2/3/4: ${L.levelSizes[2]}/${L.levelSizes[3]}/${L.levelSizes[4]} · ${L.t}`);
   });
   console.log(`== ${tr.name}: ${tr.lessons.length} lições, ${tq} questões\n`);
   total += tq;

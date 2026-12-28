@@ -34,7 +34,19 @@
 
   function track() { return TR.filter(function (t) { return t.id === S.track; })[0] || TR[0]; }
   function setColor(c) { document.documentElement.style.setProperty("--c", c); }
-  function isDone(id) { return !!(S.lessons[id] && S.lessons[id].done); }
+  var LV = {
+    1: { name: "Fundamentos", ico: "📘" },
+    2: { name: "Casos práticos", ico: "🎯" },
+    3: { name: "Escrita + casos", ico: "✍️" },
+    4: { name: "Maestria", ico: "👑" }
+  };
+  function runsOf(id) {
+    var r = S.lessons[id];
+    if (!r) return 0;
+    return r.runs !== undefined ? r.runs : (r.done ? 1 : 0);
+  }
+  function isDone(id) { return runsOf(id) >= 1; }
+  function nextLevel(id) { return Math.min(4, runsOf(id) + 1); }
   function unlocked(tr, li) { return S.unlock || li === 0 || isDone(tr.id + "." + (li - 1)); }
 
   /* ---------- tela inicial ---------- */
@@ -51,11 +63,12 @@
 
     var doneN = tr.lessons.filter(function (L) { return isDone(L.id); }).length;
     var mastered = Object.keys(S.q).filter(function (id) { return qmap[id] && qmap[id].trackId === tr.id && S.q[id].b >= 4; }).length;
-    var totalQ = tr.lessons.reduce(function (a, L) { return a + L.count; }, 0);
+    var totalQ = tr.lessons.reduce(function (a, L) { return a + (L.all || L.count); }, 0);
     $("hero").innerHTML = "<h1>" + tr.icon + " " + esc(tr.name) + "</h1>" +
       "<p>" + tr.lessons.length + " lições · " + totalQ + " questões</p>" +
       '<div class="meter"><i style="width:' + (doneN / tr.lessons.length * 100) + '%"></i></div>' +
-      "<small>" + doneN + " de " + tr.lessons.length + " lições concluídas · " + mastered + " questões dominadas</small>";
+      "<small>" + doneN + " de " + tr.lessons.length + " lições concluídas · " + mastered + " questões dominadas</small>" +
+      '<small class="legend">Repita as lições para subir de nível: 2ª vez 🎯 casos práticos (nó dourado) · 3ª vez ✍️ escrita + casos (★ azul) · 4ª vez 👑 maestria (★ dourada)</small>';
 
     var now = Date.now();
     var fT = function (q) { return q.trackId === tr.id; };
@@ -81,14 +94,16 @@
     var offs = [0, 1, 2, 1, 0, -1, -2, -1], firstCur = -1;
     tr.lessons.forEach(function (L, i) { if (firstCur < 0 && unlocked(tr, i) && !isDone(L.id)) firstCur = i; });
     $("path").innerHTML = tr.lessons.map(function (L, i) {
-      var off = offs[i % offs.length], open = unlocked(tr, i), rec = S.lessons[L.id];
-      var cls = "node" + (open ? "" : " locked") + (i === firstCur ? " current" : "");
-      var stars = rec && rec.done ? '<span class="stars">' + "★".repeat(rec.stars || 1) + "</span>" : "";
+      var off = offs[i % offs.length], open = unlocked(tr, i), rec = S.lessons[L.id], runs = runsOf(L.id);
+      var cls = "node" + (open ? "" : " locked") + (i === firstCur ? " current" : "") + (runs >= 2 ? " r" + runs : "");
+      var stars = runs >= 1 && runs <= 2 ? '<span class="stars">' + "★".repeat((rec && rec.stars) || 1) + "</span>" : "";
       var side = off >= 0 ? "left" : "right";
+      var glyph = !open ? "🔒" : runs >= 3 ? "★" : runs >= 1 ? "✓" : i + 1;
+      var next = runs >= 4 ? "👑 Maestria: repita quando quiser" : runs >= 1 ? "Próximo: " + LV[nextLevel(L.id)].ico + " " + LV[nextLevel(L.id)].name : L.count + " questões";
       return '<div class="node-wrap ' + side + '" style="transform:translateX(' + (off * 26) + 'px)">' +
         '<button class="' + cls + '" data-l="' + i + '" ' + (open ? "" : 'aria-disabled="true"') + ' aria-label="Lição ' + (i + 1) + ": " + esc(L.t) + '">' +
-        (open ? (rec && rec.done ? "✓" : i + 1) : "🔒") + stars + "</button>" +
-        '<div class="node-label">' + esc(L.t) + "<small>" + L.count + " questões</small></div></div>";
+        glyph + stars + "</button>" +
+        '<div class="node-label">' + esc(L.t) + "<small>" + next + "</small></div></div>";
     }).join("");
   }
 
@@ -110,8 +125,9 @@
   var ss = null, ctx = null;
 
   function startLesson(tr, L) {
-    var queue = E.lessonQueue(L, S, qmap);
-    begin({ mode: "lesson", tr: tr, L: L, queue: queue, color: tr.color });
+    var level = nextLevel(L.id);
+    var queue = E.lessonQueue(L, S, qmap, level);
+    begin({ mode: "lesson", tr: tr, L: L, queue: queue, color: tr.color, level: level });
   }
   function startReview(tr) {
     var f = tr ? function (q) { return q.trackId === tr.id; } : null;
@@ -122,7 +138,7 @@
   function begin(o) {
     var ids = {};
     o.queue.forEach(function (it) { if (it.q) ids[it.q.id] = 1; });
-    ss = { mode: o.mode, tr: o.tr, L: o.L, queue: o.queue, total: Object.keys(ids).length,
+    ss = { mode: o.mode, tr: o.tr, L: o.L, level: o.level || 1, queue: o.queue, total: Object.keys(ids).length,
       resolved: 0, firstOk: 0, xp: 0, errors: 0, item: null };
     setColor(o.color);
     $("player").hidden = false;
@@ -165,11 +181,11 @@
 
   function showCard(c) {
     ctx = { phase: "card" };
-    $("pBody").innerHTML = '<span class="tag">📖 Teoria · parte ' + c.part + "/" + c.of + "</span><h2>" + esc(c.title) + "</h2>" +
+    $("pBody").innerHTML = '<span class="tag">' + (c.level === 2 ? "🎯 Exemplos" : "📖 Teoria") + " · parte " + c.part + "/" + c.of + (ss && ss.mode === "lesson" && ss.level > 1 ? " · Nível " + ss.level + " " + LV[ss.level].ico : "") + "</span><h2>" + esc(c.title) + "</h2>" +
       '<div class="theory"><dl>' + c.items.map(function (p) {
         return "<dt>" + esc(p[0]) + "</dt><dd>" + esc(p[1]) + "</dd>";
       }).join("") + "</dl></div>" +
-      '<p class="hint">Leia com atenção: as próximas questões cobram estes conceitos.</p>';
+      '<p class="hint">' + (c.level === 2 ? "Veja como cada conceito aparece na prática: as próximas questões são casos." : "Leia com atenção: as próximas questões cobram estes conceitos.") + "</p>";
     setFoot("", "", "Entendi", false);
   }
 
@@ -177,11 +193,11 @@
     var q = it.q;
     var isRev = ss.mode === "review" || (ss.L && q.li !== ss.L.index) || it.retry;
     var tag = ss.mode === "review" ? "Revisão" : (it.retry ? "Tente de novo" : (ss.L && q.li !== ss.L.index ? "Revisão" : ""));
-    var head = tag ? '<span class="tag rev">🔁 ' + tag + "</span>" : "";
+    var head = tag ? '<span class="tag rev">🔁 ' + tag + "</span>" : (q.tg ? '<span class="tag">' + q.tg + "</span>" : "");
     ctx = { phase: "answer", sel: null };
 
     if (q.kind === "mc") {
-      var opts = E.shuffle(q.options);
+      var opts = q.fixed ? q.options.slice() : E.shuffle(q.options);
       ctx.opts = opts;
       $("pBody").innerHTML = head + "<h2>" + esc(q.title) + '</h2><div class="prompt">' + esc(q.body) + '</div><div class="opts">' +
         opts.map(function (o, i) {
@@ -192,15 +208,18 @@
       btns.forEach(function (b) {
         b.onclick = function () { selectOpt(+b.dataset.i); };
       });
-    } else if (q.kind === "cloze") {
+    } else if (q.kind === "cloze" || q.kind === "write") {
       var n = 0;
       var h = q.parts.map(function (p) {
         if (p.s !== undefined) return esc(p.s);
         var w = Math.max(6, Math.ceil(p.a[0].length * 1.15) + 2);
         return '<input type="text" data-n="' + (n++) + '" style="width:' + w + 'ch" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="lacuna ' + n + '">';
       }).join("");
-      $("pBody").innerHTML = head + "<h2>" + esc(q.title) + '</h2><div class="prompt cloze">' + h + "</div>" +
-        '<p class="hint">Digite o termo exato. Acentos e maiúsculas não importam.</p>';
+      $("pBody").innerHTML = q.kind === "write"
+        ? head + "<h2>" + esc(q.title) + '</h2><div class="prompt">' + esc(q.body) + '</div><div class="prompt cloze writeline">' + h + "</div>" +
+          '<p class="hint">' + esc(q.hint) + ". Acentos e maiúsculas não importam.</p>"
+        : head + "<h2>" + esc(q.title) + '</h2><div class="prompt cloze">' + h + "</div>" +
+          '<p class="hint">Digite o termo exato. Acentos e maiúsculas não importam.</p>';
       setFoot("", "", "Verificar", true);
       $("pSkip").hidden = false;
       var inputs = $("pBody").querySelectorAll("input");
@@ -264,7 +283,7 @@
   }
 
   $("pSkip").onclick = function () {
-    if (!ctx || ctx.phase !== "answer" || !ss.item.q || ss.item.q.kind !== "cloze") return;
+    if (!ctx || ctx.phase !== "answer" || !ss.item.q || (ss.item.q.kind !== "cloze" && ss.item.q.kind !== "write")) return;
     Array.prototype.forEach.call(ctx.inputs, function (i) { i.value = ""; });
     verify(true);
   };
@@ -307,7 +326,7 @@
     save();
     var fb = ok
       ? '<b class="t">✔ Correto!' + (first ? " +10 XP" : "") + "</b>" + (q.kind === "match" ? "" : esc(q.expl))
-      : '<b class="t">✘ Não foi dessa vez</b>' + (q.kind === "cloze" ? "Resposta: " : "Revise: ") + esc(q.expl) +
+      : '<b class="t">✘ Não foi dessa vez</b>' + (q.kind === "cloze" || q.kind === "write" ? "Resposta: " : "Revise: ") + esc(q.expl) +
         '\n<small>Esta questão voltará ao final da sessão e entrará com prioridade nas próximas revisões.</small>';
     if (ok && q.kind === "match") fb = '<b class="t">✔ Tudo associado!' + (first ? " +10 XP" : "") + "</b>";
     setFoot(ok ? "ok" : "bad", fb, "Continuar", false);
@@ -339,12 +358,14 @@
   function finish() {
     var acc = ss.total ? ss.firstOk / ss.total : 1;
     var stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
-    var bonus = ss.mode === "lesson" ? 20 : 10;
+    var bonus = ss.mode === "lesson" ? 20 + (ss.level - 1) * 10 : 10;
+    var newRuns = 0;
     ss.xp += bonus;
     S.xp += ss.xp;
     if (ss.mode === "lesson") {
       var prev = S.lessons[ss.L.id] || {};
-      S.lessons[ss.L.id] = { done: true, acc: Math.max(prev.acc || 0, acc), stars: Math.max(prev.stars || 0, stars) };
+      newRuns = Math.min(4, runsOf(ss.L.id) + 1);
+      S.lessons[ss.L.id] = { done: true, runs: newRuns, acc: Math.max(prev.acc || 0, acc), stars: Math.max(prev.stars || 0, stars) };
     }
     touchStreak();
     save();
@@ -359,7 +380,7 @@
       '<div class="grid"><div><b>' + Math.round(acc * 100) + "%</b><span>Precisão</span></div>" +
       "<div><b>+" + ss.xp + "</b><span>XP</span></div>" +
       "<div><b>" + ss.errors + "</b><span>Erros</span></div></div>" +
-      (ss.mode === "lesson" ? '<div style="font-size:32px;color:#f59f00">' + "★".repeat(stars) + "☆".repeat(3 - stars) + "</div>" : "") + "</div>";
+      (ss.mode === "lesson" ? '<div style="font-size:32px;color:#f59f00">' + "★".repeat(stars) + "☆".repeat(3 - stars) + "</div>" + levelMsg(newRuns) : "") + "</div>";
     ctx = { phase: "end" };
     setFoot("", "", "Concluir", false);
     $("pMain").onclick = function () {
@@ -367,6 +388,15 @@
       closePlayer();
     };
     $("pCount").textContent = "";
+  }
+  function levelMsg(r) {
+    var m = {
+      1: "Nível 1 concluído. Volte a esta lição para o nível 2: 🎯 casos práticos.",
+      2: "🥇 Nível 2 concluído: o nó ficou dourado! Próximo: ✍️ escrita + casos.",
+      3: "⭐ Estrela azul conquistada! Próximo: 👑 maestria, para a estrela dourada.",
+      4: "🌟 Estrela dourada! Você dominou esta lição."
+    }[r];
+    return m ? '<p class="lvmsg lv' + r + '">' + m + "</p>" : "";
   }
   var mainHandler = $("pMain").onclick;
 

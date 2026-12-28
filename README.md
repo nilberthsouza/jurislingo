@@ -22,6 +22,19 @@ Cada lição tem 33 questões e 3 cartões de teoria colocados no meio delas.
 - **Repetição espaçada** (sistema de caixas): acertar sobe a questão de caixa e aumenta o intervalo até a próxima revisão (1, 2, 4, 8, 16, 32 dias). Errar devolve a questão à caixa 0, e o intervalo de quem tem histórico de erros cresce mais devagar. O sorteio da **Revisão inteligente** pesa o número de erros: o que você mais erra aparece mais vezes. Questões erradas na lição também voltam ao final da própria sessão e questões fracas de lições anteriores entram misturadas nas novas.
 - O progresso (XP, sequência de dias, estrelas, histórico de erros) fica salvo no `localStorage` do navegador.
 
+## Níveis de cada lição
+
+Cada vez que você conclui uma lição, ela sobe de nível e muda de cor no caminho:
+
+| Vez | Conteúdo | Aparência |
+|---|---|---|
+| 1ª | Fundamentos: múltipla escolha, associação, lacunas | verde/cor da trilha, ✓ |
+| 2ª | 🎯 Casos práticos: identificar o conceito, certo/errado, qual situação exemplifica, associar casos | nó dourado |
+| 3ª | ✍️ Questões normais + casos + muita escrita e lacunas | estrela azul |
+| 4ª | 👑 Maestria: escrever conceitos, casos e lacunas, sem múltipla escolha de definições | estrela dourada |
+
+Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
+
 ## Publicar no GitHub Pages
 
 1. Crie um repositório no GitHub e envie estes arquivos para a raiz (branch `main`).
@@ -38,6 +51,7 @@ style.css       estilos (claro/escuro automático)
 engine.js       geração das questões e repetição espaçada
 app.js          interface
 data/*.js       conteúdo de cada trilha
+data/casos-*.js casos práticos (6 por lição) usados nos níveis 2 a 4
 tools/validate.js   confere contagens e regras (node tools/validate.js)
 ```
 

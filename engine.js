@@ -53,6 +53,99 @@
     return shuffle(idx, r).slice(0, 3).map(function (j) { return L.i[j][field]; });
   }
 
+  /* ---------- níveis 2 a 4: casos práticos e escrita ---------- */
+  function accepted(term) {
+    var out = [term];
+    var np = term.replace(/\s*\(.*?\)\s*/g, " ").trim();
+    if (np && out.indexOf(np) < 0) out.push(np);
+    var ci = term.indexOf(":");
+    if (ci > 0) { var after = term.slice(ci + 1).trim(); if (after) out.push(after); }
+    return out;
+  }
+  function hintOf(term) {
+    var words = term.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/).length;
+    return words + (words === 1 ? " palavra" : " palavras") + " · começa com «" + term.charAt(0).toUpperCase() + "»";
+  }
+
+  function buildLevels(tr, L, li, qmap) {
+    var cs = ((root.CASES || {})[tr.id] || [])[li] || [];
+    var G = L.rounds.length, id = L.id;
+    var terms = L.i.map(function (it) { return it[0]; });
+    var tIdx = {};
+    L.i.forEach(function (it, k) { tIdx[it[0]] = k; });
+    function mk(q) { q.trackId = tr.id; q.li = li; qmap[q.id] = q; return q; }
+
+    var W = L.i.map(function (it, k) {
+      return mk({ id: id + ".w" + k, kind: "write", tg: "✍️ Escreva", title: "Escreva o conceito que corresponde à descrição",
+        body: it[1], parts: [{ a: accepted(it[0]) }], hint: hintOf(it[0]), label: it[0], expl: it[0] + ": " + it[1] });
+    });
+    var C = cs.map(function (c, ci) {
+      var term = c[0], sit = c[1], full = term + ": " + c[2];
+      var others = terms.filter(function (t) { return t !== term; });
+      var r = rng(hstr(id + ".t" + ci));
+      var wrong = shuffle(others, r)[0];
+      var truth = r() < 0.5;
+      var otherSit = cs.filter(function (_, j) { return j !== ci; }).map(function (x) { return x[1]; });
+      return {
+        k: tIdx[term], term: term, sit: sit, ex: c[2],
+        mc: mk({ id: id + ".x" + ci, kind: "mc", tg: "🎯 Caso prático", title: "Qual conceito se aplica a esta situação?", body: sit,
+          answer: term, options: [term].concat(shuffle(others, rng(hstr(id + ".x" + ci))).slice(0, 3)), label: "Caso: " + term, expl: full }),
+        tf: mk({ id: id + ".t" + ci, kind: "mc", fixed: true, tg: "🎯 Caso prático", title: "Certo ou errado?",
+          body: sit + "\n\nConceito indicado: " + (truth ? term : wrong), answer: truth ? "Certo" : "Errado", options: ["Certo", "Errado"],
+          label: "Caso: " + term, expl: truth ? full : "«" + wrong + "» não se aplica aqui. O correto é: " + full }),
+        app: mk({ id: id + ".p" + ci, kind: "mc", tg: "🎯 Caso prático", title: "Qual situação exemplifica este conceito?", body: term,
+          answer: sit, options: [sit].concat(shuffle(otherSit, rng(hstr(id + ".p" + ci))).slice(0, 3)), label: "Exemplo de " + term, expl: full }),
+        wr: mk({ id: id + ".y" + ci, kind: "write", tg: "✍️ Escreva", title: "Escreva o conceito aplicável a esta situação", body: sit,
+          parts: [{ a: accepted(term) }], hint: hintOf(term), label: "Caso: " + term, expl: full })
+      };
+    });
+    var cm = [];
+    for (var gi = 0; gi * 3 < cs.length; gi++) {
+      var grp = cs.slice(gi * 3, gi * 3 + 3);
+      if (grp.length < 2) continue;
+      cm.push(mk({ id: id + ".n" + gi, kind: "match", tg: "🎯 Caso prático", title: "Associe cada conceito à situação que o exemplifica",
+        pairs: grp.map(function (c) { return [c[0], c[1]]; }), label: "Casos · " + L.t,
+        expl: grp.map(function (c) { return c[0] + ": " + c[2]; }).join("\n") }));
+    }
+
+    L.levels = { 1: L.rounds, 2: [], 3: [], 4: [] };
+    if (!C.length) { L.levels[2] = L.levels[3] = L.levels[4] = L.rounds; }
+    else {
+      for (var g = 0; g < G; g++) {
+        var base = L.rounds[g], idxs = [];
+        base.card.items.forEach(function (p) { idxs.push(tIdx[p[0]]); });
+        var mine = C.filter(function (c, ci) { return ci % G === g; });
+        var cl = base.qs.filter(function (q) { return q.kind === "cloze"; });
+        var mt = base.qs.filter(function (q) { return q.kind === "match"; });
+        var mcs = idxs.map(function (k, j) { return qmap[id + (j % 2 ? ".b" : ".a") + k]; });
+        var ccard = { kind: "card", title: L.t + " · exemplos", part: g + 1, of: G, level: 2,
+          items: mine.map(function (c) { return [c.term, L.i[c.k][1] + "\n\nExemplo: " + c.sit]; }) };
+
+        var q2 = [];
+        mine.forEach(function (c) { q2.push(c.mc, c.tf, c.app); });
+        if (cm[g]) q2.push(cm[g]);
+        L.levels[2].push({ card: ccard, qs: q2.concat(cl) });
+
+        var q3 = mcs.concat(mt);
+        if (mine[0]) q3.push(mine[0].mc);
+        if (mine[1]) q3.push(mine[1].tf);
+        idxs.forEach(function (k) { q3.push(W[k]); });
+        mine.forEach(function (c) { q3.push(c.wr); });
+        L.levels[3].push({ card: base.card, qs: q3.concat(cl) });
+
+        var q4 = [];
+        idxs.forEach(function (k) { q4.push(W[k]); });
+        mine.forEach(function (c) { q4.push(c.wr, c.tf, c.app); });
+        L.levels[4].push({ card: base.card, qs: q4.concat(cl) });
+      }
+    }
+    var seen = {};
+    [1, 2, 3, 4].forEach(function (n) {
+      L.levels[n].forEach(function (rd) { rd.qs.forEach(function (q) { seen[q.id] = 1; }); });
+    });
+    L.all = Object.keys(seen).length;
+  }
+
   function buildAll(tracks) {
     var qmap = {};
     tracks.forEach(function (tr) {
@@ -111,6 +204,7 @@
           });
           qs.forEach(function (q) { qmap[q.id] = q; L.count++; });
         }
+        buildLevels(tr, L, li, qmap);
       });
     });
     return qmap;
@@ -182,11 +276,12 @@
   /* ---------- fila de uma lição ---------- */
   // Cada rodada: cartão de teoria no meio das questões, depois as questões embaralhadas.
   // Questões fracas de lições anteriores da mesma trilha entram misturadas (repetição espaçada).
-  function lessonQueue(L, S, qmap) {
+  function lessonQueue(L, S, qmap, level) {
+    var rounds = (L.levels && L.levels[level || 1]) || L.rounds;
     var extras = pickReview(S, qmap, function (q) { return q.trackId === L.trackId && q.li !== L.index; }, 3, Date.now())
       .filter(function (q) { return S.q[q.id].d <= Date.now(); });
     var queue = [];
-    L.rounds.forEach(function (rd, ri) {
+    rounds.forEach(function (rd, ri) {
       queue.push({ card: rd.card });
       var qs = shuffle(rd.qs);
       if (ri > 0 && extras.length) qs.splice(Math.floor(Math.random() * qs.length), 0, extras.shift());
@@ -198,7 +293,7 @@
   }
 
   function check(q, answer) {
-    if (q.kind === "cloze") {
+    if (q.kind === "cloze" || q.kind === "write") {
       return q.parts.filter(function (p) { return p.a; }).every(function (p, i) {
         var given = norm(answer[i] || "");
         return p.a.some(function (alt) { return norm(alt) === given; });
