@@ -2,6 +2,28 @@
 
 Estudo de Direito em lições curtas, no estilo Duolingo. Site 100% estático (HTML, CSS e JavaScript puros): não precisa de build nem de servidor.
 
+**Acesse:** https://nilberthsouza.github.io/jurislingo/ · Licença [MIT](LICENSE)
+
+## Prints
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/home.jpg" width="220" alt="Tela inicial"><br><sub>Tela inicial e revisão inteligente</sub></td>
+    <td align="center"><img src="docs/img/trilha.jpg" width="220" alt="Trilha de lições"><br><sub>Trilha: cor do nó = nível da lição</sub></td>
+    <td align="center"><img src="docs/img/teoria.jpg" width="220" alt="Cartão de teoria"><br><sub>Cartão de teoria no meio das questões</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/multipla-escolha.jpg" width="220" alt="Múltipla escolha"><br><sub>Múltipla escolha (a resposta muda de posição)</sub></td>
+    <td align="center"><img src="docs/img/lacuna.jpg" width="220" alt="Completar a palavra"><br><sub>Completar a palavra que falta</sub></td>
+    <td align="center"><img src="docs/img/caso-pratico.jpg" width="220" alt="Caso prático"><br><sub>Nível 2: casos práticos</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/escrita.jpg" width="220" alt="Questão de escrever"><br><sub>Níveis 3 e 4: escrever o conceito</sub></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
 ## Conteúdo
 
 | Trilha | Lições | Questões |
@@ -67,3 +89,7 @@ Depois de editar, rode `node tools/validate.js` para garantir pelo menos 25 ques
 ## Aviso
 
 O conteúdo é material de estudo, resumido e baseado na legislação e na jurisprudência vigentes na elaboração. Valores, prazos e entendimentos mudam: confira sempre o texto atualizado da lei e a orientação da banca do seu concurso.
+
+## Licença
+
+Código distribuído sob a licença [MIT](LICENSE). O conteúdo jurídico foi escrito de memória e não substitui a leitura da lei, da jurisprudência e de material atualizado.
