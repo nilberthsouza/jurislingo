@@ -19,8 +19,8 @@ Estudo de Direito em lições curtas, no estilo Duolingo. Site 100% estático (H
   </tr>
   <tr>
     <td align="center"><img src="docs/img/escrita.jpg" width="220" alt="Questão de escrever"><br><sub>Níveis 3 e 4: escrever o conceito</sub></td>
-    <td></td>
-    <td></td>
+    <td align="center"><img src="docs/img/simulado-questao.jpg" width="220" alt="Questão do simulado"><br><sub>Nível 5: simulado, alternativas de A a E</sub></td>
+    <td align="center"><img src="docs/img/simulado-resultado.jpg" width="220" alt="Resultado do simulado"><br><sub>Resultado e gabarito comentado</sub></td>
   </tr>
 </table>
 
@@ -54,8 +54,9 @@ Cada vez que você conclui uma lição, ela sobe de nível e muda de cor no cami
 | 2ª | 🎯 Casos práticos: identificar o conceito, certo/errado, qual situação exemplifica, associar casos | nó dourado |
 | 3ª | ✍️ Questões normais + casos + muita escrita e lacunas | estrela azul |
 | 4ª | 👑 Maestria: escrever conceitos, casos e lacunas, sem múltipla escolha de definições | estrela dourada |
+| 5ª | 📝 Simulado: 20 questões no estilo de bancas difíceis (11 de A a E, estilo CESGRANRIO/FGV, e 9 de Certo/Errado, estilo CEBRASPE), sem gabarito na hora. Nota mínima: 70% | **estrela roxa** |
 
-Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
+O simulado (nível 5) usa 6 questões autorais por lição em `data/simulado-*.js` (3 de A a E e 3 de Certo/Errado) e completa as 20 com questões montadas a partir da teoria e dos casos: «assinale a incorreta», conceito de um caso (A–E) e itens Certo/Errado. As questões são originais, escritas no estilo das bancas, e não provas reais. Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
 
 ## Publicar no GitHub Pages
 

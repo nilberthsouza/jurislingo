@@ -139,8 +139,62 @@
         L.levels[4].push({ card: base.card, qs: q4.concat(cl) });
       }
     }
+
+    /* ---------- nível 5: simulado de 20 questões (A–E e Certo/Errado) ---------- */
+    var hand = ((root.SIM || {})[tr.id] || [])[li] || [];
+    var BA = "📝 Estilo CESGRANRIO / FGV", BC = "📝 Estilo CEBRASPE";
+    var stmt = function (k) { return L.i[k][0] + ": " + L.i[k][1]; };
+    var sim = [];
+    hand.forEach(function (h, hi) {
+      var qid = id + ".s" + hi;
+      if (h[0] === "A") {
+        sim.push(mk({ id: qid, kind: "mc", letters: true, tg: BA, title: "Assinale a alternativa correta.", body: h[1],
+          answer: h[2], options: [h[2]].concat(h[3]), label: "Simulado: " + h[1].slice(0, 90), expl: h[2] + "\n" + h[4] }));
+      } else {
+        sim.push(mk({ id: qid, kind: "mc", fixed: true, tg: BC, title: "Julgue o item a seguir.", body: h[1],
+          answer: h[2] ? "Certo" : "Errado", options: ["Certo", "Errado"], label: "Simulado: " + h[1].slice(0, 90),
+          expl: (h[2] ? "Item certo. " : "Item errado. ") + h[3] }));
+      }
+    });
+    if (hand.length && C.length >= 4) {
+      for (var n = 0; n < 4; n++) {   // «assinale a INCORRETA», montadas a partir da teoria
+        var qi = id + ".s" + (6 + n), r1 = rng(hstr(qi));
+        var pick = shuffle(L.i.map(function (_, k) { return k; }), r1).slice(0, 5);
+        var wrongK = pick[0], wrongDef = pick[1];
+        var falseStmt = L.i[wrongK][0] + ": " + L.i[wrongDef][1];
+        var trues = pick.slice(1).map(stmt);
+        sim.push(mk({ id: qi, kind: "mc", letters: true, tg: BA, title: "Assinale a alternativa INCORRETA.",
+          body: "Sobre «" + L.t + "»:", answer: falseStmt, options: [falseStmt].concat(trues),
+          label: "Simulado (incorreta): " + L.t, expl: "Incorreta: a definição não corresponde ao conceito. O correto é: " + stmt(wrongK) }));
+      }
+      for (var m = 0; m < 4; m++) {   // A–E de casos práticos
+        var c = C[m], qa = id + ".s" + (10 + m);
+        var oth = shuffle(terms.filter(function (t) { return t !== c.term; }), rng(hstr(qa))).slice(0, 4);
+        sim.push(mk({ id: qa, kind: "mc", letters: true, tg: BA, title: "Assinale o conceito que se aplica à situação descrita.", body: c.sit,
+          answer: c.term, options: [c.term].concat(oth), label: "Simulado (caso): " + c.term, expl: c.term + ": " + c.ex }));
+      }
+      [4, 5, 1].forEach(function (ci, j) {   // Certo/Errado de casos
+        var c2 = C[ci], qc = id + ".s" + (14 + j), r2 = rng(hstr(qc));
+        var wrong2 = shuffle(terms.filter(function (t) { return t !== c2.term; }), r2)[0], truth2 = r2() < 0.5;
+        sim.push(mk({ id: qc, kind: "mc", fixed: true, tg: BC, title: "Julgue o item a seguir.",
+          body: c2.sit + "\n\nO conceito aplicável a essa situação é «" + (truth2 ? c2.term : wrong2) + "».", answer: truth2 ? "Certo" : "Errado",
+          options: ["Certo", "Errado"], label: "Simulado (caso): " + c2.term,
+          expl: (truth2 ? "Item certo. " : "Item errado: o correto é " + c2.term + ". ") + c2.term + ": " + c2.ex }));
+      });
+      var ks = shuffle(L.i.map(function (_, k) { return k; }), rng(hstr(id + ".sit"))).slice(0, 3);
+      ks.forEach(function (k, j) {   // Certo/Errado de teoria
+        var qt = id + ".s" + (17 + j), r3 = rng(hstr(qt));
+        var other = shuffle(L.i.map(function (_, x) { return x; }).filter(function (x) { return x !== k; }), r3)[0], truth3 = r3() < 0.5;
+        var text = L.i[k][0] + ": " + (truth3 ? L.i[k][1] : L.i[other][1]);
+        sim.push(mk({ id: qt, kind: "mc", fixed: true, tg: BC, title: "Julgue o item a seguir.", body: text, answer: truth3 ? "Certo" : "Errado",
+          options: ["Certo", "Errado"], label: "Simulado: " + L.i[k][0],
+          expl: (truth3 ? "Item certo. " : "Item errado: a definição pertence a outro conceito. ") + stmt(k) }));
+      });
+    }
+    L.sim = shuffle(sim, rng(hstr(id + ".order")));
+    L.levels[5] = [{ card: null, qs: L.sim }];
     var seen = {};
-    [1, 2, 3, 4].forEach(function (n) {
+    [1, 2, 3, 4, 5].forEach(function (n) {
       L.levels[n].forEach(function (rd) { rd.qs.forEach(function (q) { seen[q.id] = 1; }); });
     });
     L.all = Object.keys(seen).length;
@@ -277,6 +331,7 @@
   // Cada rodada: cartão de teoria no meio das questões, depois as questões embaralhadas.
   // Questões fracas de lições anteriores da mesma trilha entram misturadas (repetição espaçada).
   function lessonQueue(L, S, qmap, level) {
+    if (level === 5 && L.sim && L.sim.length) return L.sim.map(function (q) { return { q: q }; });
     var rounds = (L.levels && L.levels[level || 1]) || L.rounds;
     var extras = pickReview(S, qmap, function (q) { return q.trackId === L.trackId && q.li !== L.index; }, 3, Date.now())
       .filter(function (q) { return S.q[q.id].d <= Date.now(); });

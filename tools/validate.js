@@ -6,7 +6,9 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 for (const f of ["adm", "constitucional", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", f + ".js"), "utf8"), sandbox);
 for (const f of ["adm", "con", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", "casos-" + f + ".js"), "utf8"), sandbox);
+for (const f of ["adm", "con", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", "simulado-" + f + ".js"), "utf8"), sandbox);
 global.CASES = sandbox.window.CASES;
+global.SIM = sandbox.window.SIM;
 const E = require(path.join(root, "engine.js"));
 const TR = sandbox.window.TRACKS;
 const qmap = E.buildAll(TR);
@@ -69,8 +71,30 @@ for (const tr of TR) {
       if (n.size < 20) bad(`${L.id} nível ${lv} tem só ${n.size} questões`);
       L.levelSizes = (L.levelSizes || {}); L.levelSizes[lv] = n.size;
     }
+    // nível 5: simulado
+    const hand = (sandbox.window.SIM[tr.id] || [])[li] || [];
+    if (hand.length !== 6) bad(`${L.id} simulado deve ter 6 questões autorais, tem ${hand.length}`);
+    hand.forEach((h, hi) => {
+      if (h[0] === "A") {
+        if (h.length !== 5 || h[3].length !== 4) bad(`${L.id}.s${hi} formato A inválido`);
+        if (new Set([h[2]].concat(h[3])).size !== 5) bad(`${L.id}.s${hi} alternativas repetidas`);
+      } else if (h[0] === "C") {
+        if (h.length !== 4 || typeof h[2] !== "boolean") bad(`${L.id}.s${hi} formato C inválido`);
+      } else bad(`${L.id}.s${hi} tipo desconhecido`);
+    });
+    if (hand.filter((h) => h[0] === "A").length !== 3) bad(`${L.id} deve ter 3 A–E autorais`);
+    if (L.sim.length !== 20) bad(`${L.id} simulado tem ${L.sim.length} questões em vez de 20`);
+    L.sim.forEach((q) => {
+      if (!q.options.includes(q.answer)) bad(`${q.id} sem resposta`);
+      if (new Set(q.options).size !== q.options.length) bad(`${q.id} opções repetidas`);
+      if (q.letters && q.options.length !== 5) bad(`${q.id} A–E sem 5 alternativas`);
+      if (!q.letters && q.options.length !== 2) bad(`${q.id} certo/errado inválido`);
+    });
+    if (new Set(L.sim.map((q) => q.id)).size !== 20) bad(`${L.id} ids repetidos no simulado`);
+    const nAE = L.sim.filter((q) => q.letters).length;
+    L.levelSizes[5] = `${nAE}AE+${20 - nAE}CE`;
     tq += L.count;
-    console.log(`${tr.id} L${String(li + 1).padStart(2)} ${String(L.count).padStart(3)} questões (mc ${kinds.mc}, assoc ${kinds.match}, lacunas ${kinds.cloze}) · ${L.rounds.length} cartões · níveis 2/3/4: ${L.levelSizes[2]}/${L.levelSizes[3]}/${L.levelSizes[4]} · ${L.t}`);
+    console.log(`${tr.id} L${String(li + 1).padStart(2)} ${String(L.count).padStart(3)} questões (mc ${kinds.mc}, assoc ${kinds.match}, lacunas ${kinds.cloze}) · ${L.rounds.length} cartões · níveis 2/3/4/5: ${L.levelSizes[2]}/${L.levelSizes[3]}/${L.levelSizes[4]}/${L.levelSizes[5]} · ${L.t}`);
   });
   console.log(`== ${tr.name}: ${tr.lessons.length} lições, ${tq} questões\n`);
   total += tq;

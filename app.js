@@ -38,15 +38,17 @@
     1: { name: "Fundamentos", ico: "📘" },
     2: { name: "Casos práticos", ico: "🎯" },
     3: { name: "Escrita + casos", ico: "✍️" },
-    4: { name: "Maestria", ico: "👑" }
+    4: { name: "Maestria", ico: "👑" },
+    5: { name: "Simulado", ico: "📝" }
   };
+  var PASS = 0.7; // nota mínima do simulado para a estrela roxa
   function runsOf(id) {
     var r = S.lessons[id];
     if (!r) return 0;
     return r.runs !== undefined ? r.runs : (r.done ? 1 : 0);
   }
   function isDone(id) { return runsOf(id) >= 1; }
-  function nextLevel(id) { return Math.min(4, runsOf(id) + 1); }
+  function nextLevel(id) { return Math.min(5, runsOf(id) + 1); }
   function unlocked(tr, li) { return S.unlock || li === 0 || isDone(tr.id + "." + (li - 1)); }
 
   /* ---------- tela inicial ---------- */
@@ -68,7 +70,7 @@
       "<p>" + tr.lessons.length + " lições · " + totalQ + " questões</p>" +
       '<div class="meter"><i style="width:' + (doneN / tr.lessons.length * 100) + '%"></i></div>' +
       "<small>" + doneN + " de " + tr.lessons.length + " lições concluídas · " + mastered + " questões dominadas</small>" +
-      '<small class="legend">Repita as lições para subir de nível: 2ª vez 🎯 casos práticos (nó dourado) · 3ª vez ✍️ escrita + casos (★ azul) · 4ª vez 👑 maestria (★ dourada)</small>';
+      '<small class="legend">Repita as lições para subir de nível: 2ª vez 🎯 casos práticos (nó dourado) · 3ª vez ✍️ escrita + casos (★ azul) · 4ª vez 👑 maestria (★ dourada) · 5ª vez 📝 simulado de 20 questões A–E e Certo/Errado (★ roxa, nota mínima 70%)</small>';
 
     var now = Date.now();
     var fT = function (q) { return q.trackId === tr.id; };
@@ -96,10 +98,11 @@
     $("path").innerHTML = tr.lessons.map(function (L, i) {
       var off = offs[i % offs.length], open = unlocked(tr, i), rec = S.lessons[L.id], runs = runsOf(L.id);
       var cls = "node" + (open ? "" : " locked") + (i === firstCur ? " current" : "") + (runs >= 2 ? " r" + runs : "");
+      var best = rec && rec.sim ? Math.round(rec.sim * 100) : 0;
       var stars = runs >= 1 && runs <= 2 ? '<span class="stars">' + "★".repeat((rec && rec.stars) || 1) + "</span>" : "";
       var side = off >= 0 ? "left" : "right";
       var glyph = !open ? "🔒" : runs >= 3 ? "★" : runs >= 1 ? "✓" : i + 1;
-      var next = runs >= 4 ? "👑 Maestria: repita quando quiser" : runs >= 1 ? "Próximo: " + LV[nextLevel(L.id)].ico + " " + LV[nextLevel(L.id)].name : L.count + " questões";
+      var next = runs >= 5 ? "🟣 Simulado aprovado · melhor " + best + "%" : runs === 4 ? "Próximo: 📝 Simulado (20 questões)" : runs >= 1 ? "Próximo: " + LV[nextLevel(L.id)].ico + " " + LV[nextLevel(L.id)].name : L.count + " questões";
       return '<div class="node-wrap ' + side + '" style="transform:translateX(' + (off * 26) + 'px)">' +
         '<button class="' + cls + '" data-l="' + i + '" ' + (open ? "" : 'aria-disabled="true"') + ' aria-label="Lição ' + (i + 1) + ": " + esc(L.t) + '">' +
         glyph + stars + "</button>" +
@@ -138,7 +141,7 @@
   function begin(o) {
     var ids = {};
     o.queue.forEach(function (it) { if (it.q) ids[it.q.id] = 1; });
-    ss = { mode: o.mode, tr: o.tr, L: o.L, level: o.level || 1, queue: o.queue, total: Object.keys(ids).length,
+    ss = { mode: o.mode, tr: o.tr, L: o.L, level: o.level || 1, sim: o.mode === "lesson" && o.level === 5, results: [], queue: o.queue, total: Object.keys(ids).length,
       resolved: 0, firstOk: 0, xp: 0, errors: 0, item: null };
     setColor(o.color);
     $("player").hidden = false;
@@ -194,6 +197,7 @@
     var isRev = ss.mode === "review" || (ss.L && q.li !== ss.L.index) || it.retry;
     var tag = ss.mode === "review" ? "Revisão" : (it.retry ? "Tente de novo" : (ss.L && q.li !== ss.L.index ? "Revisão" : ""));
     var head = tag ? '<span class="tag rev">🔁 ' + tag + "</span>" : (q.tg ? '<span class="tag">' + q.tg + "</span>" : "");
+    if (ss.sim) head = '<span class="tag">' + q.tg + " · " + (ss.resolved + 1) + "/" + ss.total + "</span>";
     ctx = { phase: "answer", sel: null };
 
     if (q.kind === "mc") {
@@ -201,9 +205,9 @@
       ctx.opts = opts;
       $("pBody").innerHTML = head + "<h2>" + esc(q.title) + '</h2><div class="prompt">' + esc(q.body) + '</div><div class="opts">' +
         opts.map(function (o, i) {
-          return '<button class="opt" data-i="' + i + '"><span class="k">' + (i + 1) + "</span><span>" + esc(o) + "</span></button>";
+          return '<button class="opt" data-i="' + i + '"><span class="k">' + (q.letters ? "ABCDE".charAt(i) : i + 1) + "</span><span>" + esc(o) + "</span></button>";
         }).join("") + "</div>";
-      setFoot("", "", "Verificar", true);
+      setFoot("", "", ss.sim ? "Responder" : "Verificar", true);
       var btns = $("pBody").querySelectorAll(".opt");
       btns.forEach(function (b) {
         b.onclick = function () { selectOpt(+b.dataset.i); };
@@ -292,7 +296,7 @@
     var q = ss.item.q, ok;
     if (q.kind === "mc") {
       ok = E.check(q, ctx.sel);
-      $("pBody").querySelectorAll(".opt").forEach(function (b) {
+      if (!ss.sim) $("pBody").querySelectorAll(".opt").forEach(function (b) {
         var o = ctx.opts[+b.dataset.i];
         b.disabled = true;
         if (o === q.answer) b.classList.add("ok");
@@ -317,6 +321,14 @@
     var it = ss.item, q = it.q, first = !it.retry;
     ctx.phase = "feedback";
     $("pSkip").hidden = true;
+    if (ss.sim) {   // simulado: sem gabarito imediato; o resultado vem no final
+      E.record(S, q.id, ok);
+      ss.results.push({ q: q, ok: ok, given: ctx.sel });
+      if (ok) ss.firstOk++; else ss.errors++;
+      ss.resolved++;
+      save();
+      return nextItem();
+    }
     if (first) {
       E.record(S, q.id, ok);
       if (ok) { ss.firstOk++; ss.xp += 10; } else ss.errors++;
@@ -351,11 +363,44 @@
       if (!$("pMain").disabled) { e.preventDefault(); $("pMain").click(); }
     } else if (/^[1-9]$/.test(e.key) && ctx.phase === "answer" && ctx.opts) {
       if (+e.key <= ctx.opts.length) selectOpt(+e.key - 1);
+    } else if (/^[a-eA-E]$/.test(e.key) && ctx.phase === "answer" && ctx.opts && ss.item && ss.item.q && ss.item.q.letters) {
+      selectOpt("abcde".indexOf(e.key.toLowerCase()));
     }
   });
 
   /* ---------- fim da sessão ---------- */
+  function finishSim() {
+    var acc = ss.total ? ss.firstOk / ss.total : 0;
+    var approved = acc >= PASS;
+    var prev = S.lessons[ss.L.id] || {};
+    var runs = runsOf(ss.L.id);
+    var newRuns = approved ? 5 : runs;
+    ss.xp = ss.firstOk * 5 + (approved ? 60 : 10);
+    S.xp += ss.xp;
+    S.lessons[ss.L.id] = { done: true, runs: newRuns, acc: prev.acc || 0, stars: prev.stars || 1, sim: Math.max(prev.sim || 0, acc) };
+    touchStreak();
+    save();
+    ss.item = null;
+    $("pBar").style.width = "100%";
+    var wrong = ss.results.filter(function (r) { return !r.ok; });
+    var list = wrong.map(function (r) {
+      var q = r.q, ans = q.letters ? "ABCDE".charAt(q.options.indexOf(q.answer)) + ") " + q.answer : q.answer;
+      return '<li><div class="qs">' + esc(q.body) + '</div><div class="ga"><b>Gabarito:</b> ' + esc(ans) + '</div><div class="ex">' + esc(q.expl) + "</div></li>";
+    }).join("");
+    $("pBody").innerHTML = '<div class="end"><div class="big">' + (approved ? "🟣" : "📝") + "</div><h2>" + (approved ? "Simulado aprovado!" : "Simulado concluído") + "</h2>" +
+      "<p>" + (approved ? "Estrela roxa conquistada nesta lição. Parabéns!" : "Nota mínima para a estrela roxa: " + Math.round(PASS * 100) + "%. Estude o gabarito e tente de novo.") + "</p>" +
+      '<div class="grid"><div><b>' + ss.firstOk + "/" + ss.total + "</b><span>Acertos</span></div>" +
+      "<div><b>" + Math.round(acc * 100) + "%</b><span>Nota</span></div>" +
+      "<div><b>+" + ss.xp + "</b><span>XP</span></div></div>" +
+      (wrong.length ? '<h3 class="gab">Gabarito comentado das questões erradas</h3><ol class="gabl">' + list + "</ol>" : '<p class="lvmsg lv5">Gabaritou! Nenhuma questão errada.</p>') + "</div>";
+    ctx = { phase: "end" };
+    setFoot("", "", "Concluir", false);
+    $("pMain").onclick = function () { $("pMain").onclick = mainHandler; closePlayer(); };
+    $("pCount").textContent = "";
+  }
+
   function finish() {
+    if (ss.sim) return finishSim();
     var acc = ss.total ? ss.firstOk / ss.total : 1;
     var stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : 1;
     var bonus = ss.mode === "lesson" ? 20 + (ss.level - 1) * 10 : 10;
@@ -364,7 +409,7 @@
     S.xp += ss.xp;
     if (ss.mode === "lesson") {
       var prev = S.lessons[ss.L.id] || {};
-      newRuns = Math.min(4, runsOf(ss.L.id) + 1);
+      newRuns = Math.max(runsOf(ss.L.id), Math.min(4, runsOf(ss.L.id) + 1));
       S.lessons[ss.L.id] = { done: true, runs: newRuns, acc: Math.max(prev.acc || 0, acc), stars: Math.max(prev.stars || 0, stars) };
     }
     touchStreak();
@@ -394,7 +439,7 @@
       1: "Nível 1 concluído. Volte a esta lição para o nível 2: 🎯 casos práticos.",
       2: "🥇 Nível 2 concluído: o nó ficou dourado! Próximo: ✍️ escrita + casos.",
       3: "⭐ Estrela azul conquistada! Próximo: 👑 maestria, para a estrela dourada.",
-      4: "🌟 Estrela dourada! Você dominou esta lição."
+      4: "🌟 Estrela dourada! Agora encare o 📝 simulado de 20 questões para ganhar a estrela roxa."
     }[r];
     return m ? '<p class="lvmsg lv' + r + '">' + m + "</p>" : "";
   }
