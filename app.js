@@ -409,13 +409,14 @@
     } else {
       var vals = Array.prototype.map.call(ctx.inputs, function (i) { return i.value; });
       ok = !skipped && E.check(q, vals);
-      var blanks = q.parts.filter(function (p) { return p.a; });
+      var blanks = q.parts.filter(function (p) { return p.a; }), wrongs = [];
       Array.prototype.forEach.call(ctx.inputs, function (inp, i) {
         var good = !skipped && blanks[i].a.some(function (a) { return E.norm(a) === E.norm(inp.value); });
         inp.readOnly = true;
         inp.classList.add(good ? "ok" : "bad");
-        if (!good) inp.value = blanks[i].a[0];
+        if (!good) { wrongs.push({ typed: inp.value.trim(), right: blanks[i].a[0] }); inp.value = inp.value.trim() || "—"; }
       });
+      ctx.wrongs = wrongs;
     }
     grade(ok);
   }
@@ -441,7 +442,9 @@
     save();
     var fb = ok
       ? '<b class="t">✔ Correto!' + (first ? " +10 XP" : "") + "</b>" + (q.kind === "match" ? "" : esc(q.expl))
-      : '<b class="t">✘ Não foi dessa vez</b>' + (q.kind === "cloze" || q.kind === "write" ? "Resposta: " : "Revise: ") + esc(q.expl) +
+      : '<b class="t">✘ Não foi dessa vez</b>' + (q.kind === "cloze" || q.kind === "write"
+          ? (ctx.wrongs || []).map(function (w) { return "Você escreveu: " + esc(w.typed || "(nada)") + "\nResposta correta: <b>" + esc(w.right) + "</b>\n"; }).join("") + "\n" + esc(q.expl)
+          : "Revise: " + esc(q.expl)) +
         '\n<small>Esta questão voltará ao final da sessão e entrará com prioridade nas próximas revisões.</small>';
     if (ok && q.kind === "match") fb = '<b class="t">✔ Tudo associado!' + (first ? " +10 XP" : "") + "</b>";
     setFoot(ok ? "ok" : "bad", fb, "Continuar", false);
