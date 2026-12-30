@@ -5,34 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jurislingo · Estude Direito em lições rápidas</title>
   <meta name="description" content="Estude Direito Administrativo, Constitucional, Penal e Processual Penal com lições curtas, cartões de teoria e repetição espaçada.">
-  <meta name="theme-color" content="#1c7ed6">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#2b3a8f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232b3a8f'/%3E%3Cpath d='M16 6v17M9 25h14M9 10h14M9 10l-3 7a3.2 3.2 0 0 0 6 0L9 10zM23 10l-3 7a3.2 3.2 0 0 0 6 0l-3-7z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
     <header class="top">
-      <div class="brand"><span class="logo">⚖️</span> Jurislingo</div>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8def"/><stop offset="1" stop-color="#2b3a8f"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 6v17M9 25h14M9 10h14M9 10l-3 7a3.2 3.2 0 0 0 6 0L9 10zM23 10l-3 7a3.2 3.2 0 0 0 6 0l-3-7z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Juris<b>lingo</b></span>
+      </div>
       <div class="stats">
-        <span class="chip" id="streak" title="Dias seguidos estudando">🔥 0</span>
-        <span class="chip" id="xp" title="Pontos de experiência">⭐ 0</span>
-        <button class="icon-btn" id="menuBtn" aria-label="Menu">⋯</button>
+        <span class="chip streak" id="streak" title="Dias seguidos estudando"></span>
+        <span class="chip xp" id="xp" title="Pontos de experiência"></span>
+        <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       </div>
     </header>
 
-    <nav class="tabs" id="tabs" aria-label="Trilhas"></nav>
-
-    <main id="home">
-      <section class="hero" id="hero"></section>
-      <section class="review" id="review"></section>
-      <section class="path" id="path" aria-label="Lições"></section>
-    </main>
+    <div class="layout">
+      <aside class="rail">
+        <nav class="tabs" id="tabs" aria-label="Trilhas"></nav>
+        <section class="review" id="review"></section>
+      </aside>
+      <main id="home">
+        <section class="hero" id="hero"></section>
+        <section class="path" id="path" aria-label="Lições"></section>
+      </main>
+    </div>
   </div>
+
+  <!-- Ficha da lição -->
+  <dialog id="sheet" class="sheet"></dialog>
 
   <!-- Player de lição -->
   <div id="player" hidden>
     <div class="ptop">
-      <button class="icon-btn" id="pClose" aria-label="Sair da lição">✕</button>
+      <button class="icon-btn" id="pClose" aria-label="Sair da lição"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="pBar"></i></div>
       <span class="pcount" id="pCount"></span>
     </div>
@@ -45,8 +54,9 @@
       </div>
     </div>
   </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <dialog id="menu">
+  <dialog id="menu" class="sheet small">
     <h3>Menu</h3>
     <label class="row"><input type="checkbox" id="optUnlock"> Liberar todas as lições</label>
     <button class="ghost wide" id="optReset">Zerar todo o progresso</button>

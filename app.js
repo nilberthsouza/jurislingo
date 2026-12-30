@@ -51,26 +51,40 @@
   function nextLevel(id) { return Math.min(5, runsOf(id) + 1); }
   function unlocked(tr, li) { return S.unlock || li === 0 || isDone(tr.id + "." + (li - 1)); }
 
+  /* ---------- ícones (SVG) ---------- */
+  var IC = {
+    flame: '<path fill="currentColor" d="M12.5 2c.6 3.4 4.5 5.6 4.5 10a5 5 0 0 1-10 0c0-1.7.7-3 1.6-4 .1 1.3.9 2.2 1.9 2.4C9.6 7.5 10.8 4.2 12.5 2z"/>',
+    star: '<path fill="currentColor" d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.4 6.7L12 17.5 5.9 20.9l1.4-6.7-5-4.7 6.8-.8z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    adm: '<path d="M3 9.5L12 4l9 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    con: '<path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v13.5H8.5A2.5 2.5 0 0 1 6 17V3.5zM6 17a2.5 2.5 0 0 0 2.5 2.5M9.5 8h6M9.5 11.5h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    pen: '<path d="M12 3.5v17M6.5 20.5h11M5 7h14M5 7l-3 7a3.4 3.4 0 0 0 6 0L5 7zM19 7l-3 7a3.4 3.4 0 0 0 6 0l-3-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    ppe: '<path d="M13.5 4.5l6 6M11 7l6 6-3.5 3.5-6-6L11 7zM9 13l-6 6M3.5 20.5h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>'
+  };
+  function ic(name) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[name] + "</svg>"; }
+  var LVC = { 1: null, 2: "#f59f00", 3: "#339af0", 4: "#fcc419", 5: "#845ef7" };
+  var LVD = {
+    1: "Teoria em cartões, múltipla escolha, associação e lacunas.",
+    2: "Casos práticos: identifique o conceito na situação, julgue certo ou errado e associe casos a conceitos.",
+    3: "Questões normais, casos práticos e muitas questões de escrever e completar.",
+    4: "Maestria: escreva os conceitos, resolva casos e complete lacunas, quase sem alternativas.",
+    5: "Simulado de 20 questões (A–E e Certo/Errado) no estilo de bancas difíceis. Sem gabarito na hora; nota mínima de 70% para a estrela roxa."
+  };
+
   /* ---------- tela inicial ---------- */
   function renderHome() {
     var tr = track();
     setColor(tr.color);
-    $("streak").textContent = "🔥 " + liveStreak();
-    $("xp").textContent = "⭐ " + S.xp;
+    $("streak").innerHTML = ic("flame") + "<span>" + liveStreak() + "</span>";
+    $("xp").innerHTML = ic("star") + "<span>" + S.xp + "</span>";
 
     $("tabs").innerHTML = TR.map(function (t) {
+      var d = t.lessons.filter(function (L) { return isDone(L.id); }).length;
       return '<button class="tab' + (t.id === tr.id ? " on" : "") + '" data-t="' + t.id + '" style="--c:' + t.color + '">' +
-        '<span class="ic">' + t.icon + "</span>" + esc(t.short) + "</button>";
+        ic(t.id) + "<span>" + esc(t.short) + "</span><small>" + d + "/" + t.lessons.length + "</small></button>";
     }).join("");
-
-    var doneN = tr.lessons.filter(function (L) { return isDone(L.id); }).length;
-    var mastered = Object.keys(S.q).filter(function (id) { return qmap[id] && qmap[id].trackId === tr.id && S.q[id].b >= 4; }).length;
-    var totalQ = tr.lessons.reduce(function (a, L) { return a + (L.all || L.count); }, 0);
-    $("hero").innerHTML = "<h1>" + tr.icon + " " + esc(tr.name) + "</h1>" +
-      "<p>" + tr.lessons.length + " lições · " + totalQ + " questões</p>" +
-      '<div class="meter"><i style="width:' + (doneN / tr.lessons.length * 100) + '%"></i></div>' +
-      "<small>" + doneN + " de " + tr.lessons.length + " lições concluídas · " + mastered + " questões dominadas</small>" +
-      '<small class="legend">Repita as lições para subir de nível: 2ª vez 🎯 casos práticos (nó dourado) · 3ª vez ✍️ escrita + casos (★ azul) · 4ª vez 👑 maestria (★ dourada) · 5ª vez 📝 simulado de 20 questões A–E e Certo/Errado (★ roxa, nota mínima 70%)</small>';
 
     var now = Date.now();
     var fT = function (q) { return q.trackId === tr.id; };
@@ -78,37 +92,105 @@
     var seenT = Object.keys(S.q).filter(function (id) { return qmap[id] && fT(qmap[id]); }).length;
     var dueAll = E.dueIds(S, qmap, null, now).length;
     var weak = E.weakest(S, qmap, fT, 5);
-    var html = "<h2>🔁 Revisão inteligente</h2>";
+
+    var doneN = tr.lessons.filter(function (L) { return isDone(L.id); }).length;
+    var mastered = Object.keys(S.q).filter(function (id) { return qmap[id] && qmap[id].trackId === tr.id && S.q[id].b >= 4; }).length;
+    var totalQ = tr.lessons.reduce(function (a, L) { return a + (L.all || L.count); }, 0);
+    var pct = Math.round(doneN / tr.lessons.length * 100), C = 2 * Math.PI * 33;
+    $("hero").innerHTML =
+      '<div class="hero-main"><div><span class="kicker">Trilha de estudo</span><h1>' + esc(tr.name) + "</h1><p>" +
+      tr.lessons.length + " lições · " + totalQ + " questões</p></div>" +
+      '<div class="ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="33"/><circle class="fg" cx="40" cy="40" r="33" stroke-dasharray="' + C.toFixed(1) +
+      '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><b>' + pct + "%</b></div></div>" +
+      '<div class="hero-stats"><div><b>' + doneN + "/" + tr.lessons.length + "</b><span>lições concluídas</span></div>" +
+      "<div><b>" + mastered + "</b><span>questões dominadas</span></div>" +
+      "<div><b>" + dueT + "</b><span>para revisar</span></div></div>" +
+      '<div class="legend" title="Cada vez que você conclui uma lição, ela sobe de nível"><span><i class="dot"></i>1 Fundamentos</span><span><i class="dot l2"></i>2 Casos</span>' +
+      '<span><i class="dot l3"></i>3 Escrita</span><span><i class="dot l4"></i>4 Maestria</span><span><i class="dot l5"></i>5 Simulado</span></div>';
+
+    var html = '<div class="review-head"><h2>Revisão inteligente</h2><span class="due' + (dueT ? "" : " zero") + '">' + dueT + "</span></div>";
     if (!seenT) {
-      html += "<p>Complete uma lição para ativar a revisão. As questões que você mais errar voltam com mais frequência.</p>";
+      html += "<p>Conclua uma lição para ativar a revisão. As questões que você mais errar voltam com mais frequência.</p>";
     } else {
-      html += "<p>" + dueT + " pendente" + (dueT === 1 ? "" : "s") + " em " + esc(tr.short) + ". O que você mais erra é sorteado com prioridade e volta em intervalos menores.</p>" +
+      html += "<p>" + (dueT ? dueT + (dueT === 1 ? " questão pendente" : " questões pendentes") + " em " + esc(tr.short) + ". O que você mais erra é sorteado primeiro e volta em intervalos menores."
+        : "Nada pendente em " + esc(tr.short) + ". Você pode revisar mesmo assim.") + "</p>" +
         '<div class="btns"><button class="main" id="revTrack">Revisar ' + esc(tr.short) + "</button>" +
-        '<button class="sec" id="revAll">Todas as trilhas (' + dueAll + ")</button></div>";
+        '<button class="sec" id="revAll">Todas (' + dueAll + ")</button></div>";
     }
     if (weak.length) {
-      html += '<div class="weak-title">Seus pontos fracos</div><ul class="weak">' + weak.map(function (w) {
+      html += '<details class="weak"' + (window.innerWidth >= 980 ? " open" : "") + "><summary>Seus pontos fracos (" + weak.length + ")</summary><ul>" + weak.map(function (w) {
         return "<li><span>" + esc(w.q.label) + "</span><b>" + w.s.w + " erro" + (w.s.w === 1 ? "" : "s") + "</b></li>";
-      }).join("") + "</ul>";
+      }).join("") + "</ul></details>";
     }
     $("review").innerHTML = html;
 
     var offs = [0, 1, 2, 1, 0, -1, -2, -1], firstCur = -1;
     tr.lessons.forEach(function (L, i) { if (firstCur < 0 && unlocked(tr, i) && !isDone(L.id)) firstCur = i; });
-    $("path").innerHTML = tr.lessons.map(function (L, i) {
+    $("path").innerHTML = '<svg class="pathsvg" id="pathsvg"></svg>' + tr.lessons.map(function (L, i) {
       var off = offs[i % offs.length], open = unlocked(tr, i), rec = S.lessons[L.id], runs = runsOf(L.id);
       var cls = "node" + (open ? "" : " locked") + (i === firstCur ? " current" : "") + (runs >= 2 ? " r" + runs : "");
       var best = rec && rec.sim ? Math.round(rec.sim * 100) : 0;
-      var stars = runs >= 1 && runs <= 2 ? '<span class="stars">' + "★".repeat((rec && rec.stars) || 1) + "</span>" : "";
+      var nst = rec && rec.stars ? rec.stars : 1;
+      var stars = runs >= 1 && runs <= 2 ? '<span class="stars">' + (ic("star")).repeat(nst) + "</span>" : "";
       var side = off >= 0 ? "left" : "right";
-      var glyph = !open ? "🔒" : runs >= 3 ? "★" : runs >= 1 ? "✓" : i + 1;
-      var next = runs >= 5 ? "🟣 Simulado aprovado · melhor " + best + "%" : runs === 4 ? "Próximo: 📝 Simulado (20 questões)" : runs >= 1 ? "Próximo: " + LV[nextLevel(L.id)].ico + " " + LV[nextLevel(L.id)].name : L.count + " questões";
-      return '<div class="node-wrap ' + side + '" style="transform:translateX(' + (off * 26) + 'px)">' +
-        '<button class="' + cls + '" data-l="' + i + '" ' + (open ? "" : 'aria-disabled="true"') + ' aria-label="Lição ' + (i + 1) + ": " + esc(L.t) + '">' +
-        glyph + stars + "</button>" +
-        '<div class="node-label">' + esc(L.t) + "<small>" + next + "</small></div></div>";
+      var glyph = !open ? ic("lock") : runs >= 3 ? ic("star") : runs >= 1 ? ic("check") : '<span class="num">' + (i + 1) + "</span>";
+      var next = runs >= 5 ? "Simulado aprovado · melhor " + best + "%" : runs === 4 ? "Próximo: Simulado (20 questões)" : runs >= 1 ? "Próximo: " + LV[nextLevel(L.id)].name : L.count + " questões";
+      var pips = "";
+      for (var k = 1; k <= 5; k++) pips += '<i class="pip' + (runs >= k ? " on l" + k : "") + '"></i>';
+      return '<div class="node-wrap ' + side + '" style="transform:translateX(' + (off * 18) + 'px)">' +
+        '<button class="' + cls + '" data-l="' + i + '" ' + (open ? "" : 'aria-disabled="true"') + ' aria-label="Lição ' + (i + 1) + ": " + esc(L.t) + '">' + glyph + stars + "</button>" +
+        '<div class="node-label">' + esc(L.t) + "<small>" + next + '</small><div class="pips" aria-hidden="true">' + pips + "</div></div></div>";
     }).join("");
+    requestAnimationFrame(drawPath);
   }
+
+  // Linha curva que liga os nós da trilha: sólida onde a lição já foi concluída, pontilhada no resto.
+  function drawPath() {
+    var box = $("path"), svg = $("pathsvg");
+    if (!box || !svg) return;
+    var nodes = box.querySelectorAll(".node");
+    if (nodes.length < 2) return;
+    var r0 = box.getBoundingClientRect(), pts = [];
+    nodes.forEach(function (n) {
+      var r = n.getBoundingClientRect();
+      pts.push({ x: r.left - r0.left + r.width / 2, y: r.top - r0.top + r.height / 2, done: n.querySelector(".ic") && !n.classList.contains("locked") && /check|M12 2.5l2.9/.test(n.innerHTML) });
+    });
+    var tr = track(), d = "";
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], my = (a.y + b.y) / 2;
+      var done = isDone(tr.id + "." + i);
+      d += '<path class="' + (done ? "done" : "todo") + '" d="M' + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C" + a.x.toFixed(1) + " " + my.toFixed(1) + " " + b.x.toFixed(1) + " " + my.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1) + '"/>';
+    }
+    svg.setAttribute("viewBox", "0 0 " + r0.width + " " + r0.height);
+    svg.innerHTML = d;
+  }
+  var rsT;
+  window.addEventListener("resize", function () { clearTimeout(rsT); rsT = setTimeout(drawPath, 120); });
+
+  /* ---------- ficha da lição ---------- */
+  function openSheet(tr, li) {
+    var L = tr.lessons[li], runs = runsOf(L.id), lv = nextLevel(L.id), col = LVC[lv] || tr.color, rec = S.lessons[L.id] || {};
+    var n = L.levels && L.levels[lv] ? L.levels[lv].reduce(function (a, r) { return a + r.qs.length; }, 0) : L.count;
+    var steps = [1, 2, 3, 4, 5].map(function (k) {
+      return '<div class="' + (runs >= k ? "on" : k === lv ? "cur" : "") + '" style="--lc2:' + (LVC[k] || tr.color) + '"><i></i>' + LV[k].name.split(" ")[0] + "</div>";
+    }).join("");
+    var meta = '<span><b>' + n + "</b> questões</span>" + (lv === 5 ? "<span>nota mínima <b>70%</b></span>" : "<span>teoria + prática</span>") +
+      (rec.acc ? "<span>melhor precisão <b>" + Math.round(rec.acc * 100) + "%</b></span>" : "") + (rec.sim ? "<span>melhor simulado <b>" + Math.round(rec.sim * 100) + "%</b></span>" : "");
+    var sh = $("sheet");
+    sh.style.setProperty("--lc", col);
+    sh.innerHTML = '<div class="sh-top"><div class="sh-badge">' + (runs >= 3 ? ic("star") : runs >= 1 ? ic("check") : ic(tr.id)) + '</div><div><div class="eyebrow">Lição ' + (li + 1) + " · " + esc(tr.short) + "</div><h3>" + esc(L.t) + "</h3></div></div>" +
+      '<div class="sh-level"><b>' + (runs >= 1 ? "Nível " + lv + " · " : "") + LV[lv].ico + " " + LV[lv].name + "</b><p>" + LVD[lv] + "</p></div>" +
+      '<div class="sh-steps">' + steps + "</div>" +
+      '<div class="sh-meta">' + meta + "</div>" +
+      '<div class="sh-actions"><button class="ghost" id="shClose">Agora não</button><button class="main" id="shGo" data-l="' + li + '">' + (runs === 0 ? "Começar" : lv === 5 ? "Fazer simulado" : "Continuar") + "</button></div>";
+    sh.showModal();
+  }
+  $("sheet").addEventListener("click", function (e) {
+    if (e.target === $("sheet")) $("sheet").close();
+    var go = e.target.closest("#shGo"), cl = e.target.closest("#shClose");
+    if (cl) $("sheet").close();
+    if (go) { var tr = track(), li = +go.dataset.l; $("sheet").close(); startLesson(tr, tr.lessons[li]); }
+  });
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-t]");
@@ -116,13 +198,34 @@
     var n = e.target.closest(".node");
     if (n && $("path").contains(n)) {
       var tr = track(), li = +n.dataset.l;
-      if (!unlocked(tr, li)) return;
-      startLesson(tr, tr.lessons[li]);
+      if (!unlocked(tr, li)) { n.classList.remove("nope"); void n.offsetWidth; n.classList.add("nope"); return; }
+      openSheet(tr, li);
       return;
     }
     if (e.target.id === "revTrack") startReview(track());
     if (e.target.id === "revAll") startReview(null);
   });
+
+  /* ---------- efeitos ---------- */
+  function confetti(n) {
+    var cv = $("confetti"), cx = cv.getContext("2d");
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cv.width = innerWidth; cv.height = innerHeight;
+    var cols = ["#f59f00", "#339af0", "#845ef7", "#2f9e44", "#e03131", "#fcc419"], ps = [];
+    for (var i = 0; i < (n || 110); i++) ps.push({ x: innerWidth / 2, y: innerHeight * 0.38, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function tick(t) {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      ps.forEach(function (p) { p.vy += .42; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - (t - t0) / 2600); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
+      if (t - t0 < 2600) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height);
+    })(t0);
+  }
+  function xpPop(txt) {
+    var d = document.createElement("div"); d.className = "xp-pop"; d.textContent = txt; document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1000);
+  }
 
   /* ---------- sessão (lição ou revisão) ---------- */
   var ss = null, ctx = null;
@@ -331,7 +434,7 @@
     }
     if (first) {
       E.record(S, q.id, ok);
-      if (ok) { ss.firstOk++; ss.xp += 10; } else ss.errors++;
+      if (ok) { ss.firstOk++; ss.xp += 10; xpPop("+10 XP"); } else ss.errors++;
     }
     if (ok) ss.resolved++; else ss.queue.push({ q: q, retry: true });
     progress();
@@ -397,6 +500,7 @@
     setFoot("", "", "Concluir", false);
     $("pMain").onclick = function () { $("pMain").onclick = mainHandler; closePlayer(); };
     $("pCount").textContent = "";
+    if (approved) confetti(160);
   }
 
   function finish() {
@@ -433,6 +537,7 @@
       closePlayer();
     };
     $("pCount").textContent = "";
+    if (acc >= 0.7) confetti(acc >= 0.9 ? 150 : 90);
   }
   function levelMsg(r) {
     var m = {
