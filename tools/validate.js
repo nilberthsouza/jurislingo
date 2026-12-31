@@ -7,6 +7,11 @@ vm.createContext(sandbox);
 for (const f of ["adm", "constitucional", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", f + ".js"), "utf8"), sandbox);
 for (const f of ["adm", "con", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", "casos-" + f + ".js"), "utf8"), sandbox);
 for (const f of ["adm", "con", "pen", "ppe"]) vm.runInContext(fs.readFileSync(path.join(root, "data", "simulado-" + f + ".js"), "utf8"), sandbox);
+for (const f of ["adm", "con", "pen", "ppe"]) for (const n of [1, 2]) {
+  const fp = path.join(root, "data", `simulado2-${f}-${n}.js`);
+  if (fs.existsSync(fp)) vm.runInContext(fs.readFileSync(fp, "utf8"), sandbox);
+}
+global.SIM2 = sandbox.window.SIM2;
 global.CASES = sandbox.window.CASES;
 global.SIM = sandbox.window.SIM;
 const E = require(path.join(root, "engine.js"));
@@ -72,8 +77,8 @@ for (const tr of TR) {
       L.levelSizes = (L.levelSizes || {}); L.levelSizes[lv] = n.size;
     }
     // nível 5: simulado
-    const hand = (sandbox.window.SIM[tr.id] || [])[li] || [];
-    if (hand.length !== 6) bad(`${L.id} simulado deve ter 6 questões autorais, tem ${hand.length}`);
+    const hand = ((sandbox.window.SIM[tr.id] || [])[li] || []).concat(((sandbox.window.SIM2 || {})[tr.id] || [])[li] || []);
+    if (hand.length !== 20) bad(`${L.id} simulado deve ter 20 questões autorais, tem ${hand.length}`);
     hand.forEach((h, hi) => {
       if (h[0] === "A") {
         if (h.length !== 5 || h[3].length !== 4) bad(`${L.id}.s${hi} formato A inválido`);
@@ -82,7 +87,11 @@ for (const tr of TR) {
         if (h.length !== 4 || typeof h[2] !== "boolean") bad(`${L.id}.s${hi} formato C inválido`);
       } else bad(`${L.id}.s${hi} tipo desconhecido`);
     });
-    if (hand.filter((h) => h[0] === "A").length !== 3) bad(`${L.id} deve ter 3 A–E autorais`);
+    if (new Set(hand.map((h) => h[1])).size !== hand.length) bad(`${L.id} enunciados repetidos no simulado`);
+    if (hand.filter((h) => h[0] === "A").length !== 11) bad(`${L.id} deve ter 11 A–E autorais (tem ${hand.filter((h) => h[0] === "A").length})`);
+    if (hand.filter((h) => h[0] === "C").length !== 9) bad(`${L.id} deve ter 9 Certo/Errado autorais (tem ${hand.filter((h) => h[0] === "C").length})`);
+    const ver = hand.filter((h) => h[0] === "C").map((h) => h[2]);
+    if (ver.length && (ver.filter(Boolean).length < 3 || ver.filter((x) => !x).length < 3)) bad(`${L.id} Certo/Errado desbalanceado`);
     if (L.sim.length !== 20) bad(`${L.id} simulado tem ${L.sim.length} questões em vez de 20`);
     L.sim.forEach((q) => {
       if (!q.options.includes(q.answer)) bad(`${q.id} sem resposta`);

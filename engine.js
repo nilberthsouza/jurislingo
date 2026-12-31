@@ -141,7 +141,7 @@
     }
 
     /* ---------- nível 5: simulado de 20 questões (A–E e Certo/Errado) ---------- */
-    var hand = ((root.SIM || {})[tr.id] || [])[li] || [];
+    var hand = (((root.SIM || {})[tr.id] || [])[li] || []).concat(((root.SIM2 || {})[tr.id] || [])[li] || []);
     var BA = "📝 Estilo CESGRANRIO / FGV", BC = "📝 Estilo CEBRASPE";
     var stmt = function (k) { return L.i[k][0] + ": " + L.i[k][1]; };
     var sim = [];
@@ -156,7 +156,7 @@
           expl: (h[2] ? "Item certo. " : "Item errado. ") + h[3] }));
       }
     });
-    if (hand.length && C.length >= 4) {
+    if (hand.length && hand.length < 20 && C.length >= 4) {   // complemento montado só quando faltam questões escritas à mão
       for (var n = 0; n < 4; n++) {   // «assinale a INCORRETA», montadas a partir da teoria
         var qi = id + ".s" + (6 + n), r1 = rng(hstr(qi));
         var pick = shuffle(L.i.map(function (_, k) { return k; }), r1).slice(0, 5);

@@ -56,7 +56,7 @@ Cada vez que você conclui uma lição, ela sobe de nível e muda de cor no cami
 | 4ª | 👑 Maestria: escrever conceitos, casos e lacunas, sem múltipla escolha de definições | estrela dourada |
 | 5ª | 📝 Simulado: 20 questões no estilo de bancas difíceis (11 de A a E, estilo CESGRANRIO/FGV, e 9 de Certo/Errado, estilo CEBRASPE), sem gabarito na hora. Nota mínima: 70% | **estrela roxa** |
 
-O simulado (nível 5) usa 6 questões autorais por lição em `data/simulado-*.js` (3 de A a E e 3 de Certo/Errado) e completa as 20 com questões montadas a partir da teoria e dos casos: «assinale a incorreta», conceito de um caso (A–E) e itens Certo/Errado. As questões são originais, escritas no estilo das bancas, e não provas reais. Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
+O simulado (nível 5) é todo escrito à mão: são 20 questões originais por lição (11 de A a E e 9 de Certo/Errado), em `data/simulado-*.js` (6 por lição) e `data/simulado2-*.js` (14 por lição). Não reaproveita a teoria nem os casos dos outros níveis: cobra jurisprudência, súmulas, pegadinhas de redação e exceções, no estilo das bancas difíceis. As questões são originais, escritas no estilo das bancas, e não provas reais. Formatos: `["A", enunciado, correta, [4 erradas], explicação]` e `["C", afirmativa, true|false, explicação]`. Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
 
 ## Publicar no GitHub Pages
 
