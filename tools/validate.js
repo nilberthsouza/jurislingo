@@ -13,6 +13,8 @@ for (const f of ["adm", "con", "pen", "ppe"]) for (const n of [1, 2]) {
 }
 vm.runInContext(fs.readFileSync(path.join(root, "data", "provas.js"), "utf8"), sandbox);
 global.PROVAS = sandbox.window.PROVAS;
+vm.runInContext(fs.readFileSync(path.join(root, "data", "provas-variacoes.js"), "utf8"), sandbox);
+global.PROVAS_VAR = sandbox.window.PROVAS_VAR;
 global.SIM2 = sandbox.window.SIM2;
 global.CASES = sandbox.window.CASES;
 global.SIM = sandbox.window.SIM;
@@ -123,7 +125,13 @@ for (const set of E.buildProvas(qmap)) {
     if (!q.fixed && !q.letters) bad(q.id + " formato inesperado");
     if (!q.expl || q.expl.length < 30) bad(q.id + " sem comentário");
   });
-  console.log(`prova ${set.id}: ${set.qs.length} questões`);
+  const v = set.qs.length - set.nOrig;
+  if (v !== set.nOrig * 3) bad(`prova ${set.id}: esperava ${set.nOrig * 3} variações e tem ${v}`);
+  const ce = set.qs.filter((q) => q.fixed).map((q) => q.answer === "Certo");
+  if (ce.length >= 6 && (ce.filter(Boolean).length < ce.length * 0.25 || ce.filter((x) => !x).length < ce.length * 0.25)) bad(`prova ${set.id}: Certo/Errado desbalanceado`);
+  const bodies = set.qs.map((q) => q.body);
+  if (new Set(bodies).size !== bodies.length) bad(`prova ${set.id}: enunciados repetidos`);
+  console.log(`prova ${set.id}: ${set.qs.length} questões (${set.nOrig} originais + ${v} variações)`);
 }
 console.log("TOTAL de questões:", total, "| ids únicos:", Object.keys(qmap).length);
 

@@ -265,7 +265,7 @@
     $("provas").innerHTML = '<div class="review-head"><h2>Provas reais</h2><span class="due zero" style="color:var(--c)">' + tot + "</span></div>" +
       "<p>Questões de Direito de provas antigas que vieram sem gabarito. A resposta e o comentário de cada uma foram definidos neste projeto a partir da lei e da jurisprudência: confira antes de confiar. O que você errar entra na revisão inteligente.</p>" +
       '<ul class="pv-list">' + PV.map(function (p) {
-        return '<li><div><b>' + esc(p.nome) + "</b><span>" + esc(p.banca) + " · " + p.qs.length + ' questões</span></div><button class="sec" data-pv="' + p.id + '">Treinar</button></li>';
+        return '<li><div><b>' + esc(p.nome) + "</b><span>" + esc(p.banca) + " · " + p.qs.length + " questões (" + p.nOrig + " da prova + " + (p.qs.length - p.nOrig) + ' variações)</span></div><button class="sec" data-pv="' + p.id + '">Treinar</button></li>';
       }).join("") + "</ul>";
   }
   function startProva(id) {

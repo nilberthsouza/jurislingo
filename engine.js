@@ -361,21 +361,23 @@
   function buildProvas(qmap) {
     return (root.PROVAS || []).map(function (set) {
       var short = set.nome.split(" · ")[0];
-      var qs = set.itens.map(function (h, n) {
-        var id = "pv." + set.id + "." + n;
+      var vars = ((root.PROVAS_VAR || {})[set.id] || []);
+      var nOrig = set.itens.length;
+      var qs = set.itens.concat(vars).map(function (h, n) {
+        var id = "pv." + set.id + "." + n, tg = (n >= nOrig ? "🔀 Variação · " : "📄 ") + short;
         var q;
         if (h[0] === "A") {
-          q = { id: id, kind: "mc", letters: true, trackId: h[1], li: -1, tg: "📄 " + short, title: "Assinale a alternativa correta.", body: h[2],
+          q = { id: id, kind: "mc", letters: true, trackId: h[1], li: -1, tg: tg, title: "Assinale a alternativa correta.", body: h[2],
             answer: h[3], options: [h[3]].concat(h[4]), label: short + ": " + h[2].replace(/\n[\s\S]*/, "").slice(0, 90), expl: h[3] + "\n" + h[5] };
         } else {
-          q = { id: id, kind: "mc", fixed: true, trackId: h[1], li: -1, tg: "📄 " + short, title: "Julgue o item a seguir.", body: h[2],
+          q = { id: id, kind: "mc", fixed: true, trackId: h[1], li: -1, tg: tg, title: "Julgue o item a seguir.", body: h[2],
             answer: h[3] ? "Certo" : "Errado", options: ["Certo", "Errado"], label: short + ": " + h[2].slice(0, 90),
             expl: (h[3] ? "Item certo. " : "Item errado. ") + h[4] };
         }
         qmap[id] = q;
         return q;
       });
-      return { id: set.id, nome: set.nome, banca: set.banca, qs: qs };
+      return { id: set.id, nome: set.nome, banca: set.banca, qs: qs, nOrig: nOrig };
     });
   }
 
