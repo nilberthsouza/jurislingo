@@ -56,6 +56,8 @@ Cada vez que você conclui uma lição, ela sobe de nível e muda de cor no cami
 | 4ª | 👑 Maestria: escrever conceitos, casos e lacunas, sem múltipla escolha de definições | estrela dourada |
 | 5ª | 📝 Simulado: 20 questões no estilo de bancas difíceis (11 de A a E, estilo CESGRANRIO/FGV, e 9 de Certo/Errado, estilo CEBRASPE), sem gabarito na hora. Nota mínima: 70% | **estrela roxa** |
 
+**Provas reais.** `data/provas.js` reúne as questões de Direito de provas antigas que vieram sem gabarito oficial (PCMG 2025, ANEEL 2025, SERPRO 2023 e avulsas). Enunciados resumidos; a resposta e o comentário de cada uma foram definidos no projeto e não são o gabarito da banca. Aparecem na tela inicial, em «Provas reais», e o que você errar entra na revisão espaçada. Formatos: `["A", área, enunciado, correta, [4 erradas], explicação]` e `["C", área, afirmativa, true|false, explicação]`.
+
 O simulado (nível 5) é todo escrito à mão: são 20 questões originais por lição (11 de A a E e 9 de Certo/Errado), em `data/simulado-*.js` (6 por lição) e `data/simulado2-*.js` (14 por lição). Não reaproveita a teoria nem os casos dos outros níveis: cobra jurisprudência, súmulas, pegadinhas de redação e exceções, no estilo das bancas difíceis. As questões são originais, escritas no estilo das bancas, e não provas reais. Formatos: `["A", enunciado, correta, [4 erradas], explicação]` e `["C", afirmativa, true|false, explicação]`. Os casos ficam em `data/casos-*.js`, no formato `["Conceito", "Situação", "Explicação"]`, na mesma ordem das lições. O conceito deve ser idêntico ao termo da lição (o validador confere).
 
 ## Publicar no GitHub Pages

@@ -11,6 +11,8 @@ for (const f of ["adm", "con", "pen", "ppe"]) for (const n of [1, 2]) {
   const fp = path.join(root, "data", `simulado2-${f}-${n}.js`);
   if (fs.existsSync(fp)) vm.runInContext(fs.readFileSync(fp, "utf8"), sandbox);
 }
+vm.runInContext(fs.readFileSync(path.join(root, "data", "provas.js"), "utf8"), sandbox);
+global.PROVAS = sandbox.window.PROVAS;
 global.SIM2 = sandbox.window.SIM2;
 global.CASES = sandbox.window.CASES;
 global.SIM = sandbox.window.SIM;
@@ -107,6 +109,21 @@ for (const tr of TR) {
   });
   console.log(`== ${tr.name}: ${tr.lessons.length} lições, ${tq} questões\n`);
   total += tq;
+}
+// provas reais sem gabarito (data/provas.js)
+const AREAS = ["adm", "con", "pen", "ppe"], setIds = new Set();
+for (const set of E.buildProvas(qmap)) {
+  if (setIds.has(set.id)) bad("prova repetida: " + set.id);
+  setIds.add(set.id);
+  set.qs.forEach((q) => {
+    if (!AREAS.includes(q.trackId)) bad(q.id + " área inválida: " + q.trackId);
+    if (!q.options.includes(q.answer)) bad(q.id + " a resposta não está nas opções");
+    if (new Set(q.options).size !== q.options.length) bad(q.id + " opções repetidas");
+    if (q.letters && q.options.length !== 5) bad(q.id + " deve ter 5 alternativas");
+    if (!q.fixed && !q.letters) bad(q.id + " formato inesperado");
+    if (!q.expl || q.expl.length < 30) bad(q.id + " sem comentário");
+  });
+  console.log(`prova ${set.id}: ${set.qs.length} questões`);
 }
 console.log("TOTAL de questões:", total, "| ids únicos:", Object.keys(qmap).length);
 

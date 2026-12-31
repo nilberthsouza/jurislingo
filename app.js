@@ -2,6 +2,7 @@
   "use strict";
   var E = window.Engine, TR = window.TRACKS;
   var qmap = E.buildAll(TR);
+  var PV = E.buildProvas(qmap);   // provas reais sem gabarito oficial (data/provas.js)
   var KEY = "jurislingo.v1";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
@@ -123,6 +124,7 @@
       }).join("") + "</ul></details>";
     }
     $("review").innerHTML = html;
+    renderProvas();
 
     var offs = [0, 1, 2, 1, 0, -1, -2, -1], firstCur = -1;
     tr.lessons.forEach(function (L, i) { if (firstCur < 0 && unlocked(tr, i) && !isDone(L.id)) firstCur = i; });
@@ -204,6 +206,8 @@
     }
     if (e.target.id === "revTrack") startReview(track());
     if (e.target.id === "revAll") startReview(null);
+    var pv = e.target.closest("[data-pv]");
+    if (pv) startProva(pv.dataset.pv);
   });
 
   /* ---------- efeitos ---------- */
@@ -234,6 +238,20 @@
     var level = nextLevel(L.id);
     var queue = E.lessonQueue(L, S, qmap, level);
     begin({ mode: "lesson", tr: tr, L: L, queue: queue, color: tr.color, level: level });
+  }
+  function renderProvas() {
+    if (!PV.length) { $("provas").hidden = true; return; }
+    var tot = PV.reduce(function (a, p) { return a + p.qs.length; }, 0);
+    $("provas").innerHTML = '<div class="review-head"><h2>Provas reais</h2><span class="due zero" style="color:var(--c)">' + tot + "</span></div>" +
+      "<p>Questões de Direito de provas antigas que vieram sem gabarito. A resposta e o comentário de cada uma foram definidos neste projeto a partir da lei e da jurisprudência: confira antes de confiar. O que você errar entra na revisão inteligente.</p>" +
+      '<ul class="pv-list">' + PV.map(function (p) {
+        return '<li><div><b>' + esc(p.nome) + "</b><span>" + esc(p.banca) + " · " + p.qs.length + ' questões</span></div><button class="sec" data-pv="' + p.id + '">Treinar</button></li>';
+      }).join("") + "</ul>";
+  }
+  function startProva(id) {
+    var set = PV.filter(function (p) { return p.id === id; })[0];
+    if (!set) return;
+    begin({ mode: "review", tr: null, queue: E.shuffle(set.qs).map(function (q) { return { q: q }; }), color: "#7048e8" });
   }
   function startReview(tr) {
     var f = tr ? function (q) { return q.trackId === tr.id; } : null;
@@ -298,7 +316,7 @@
   function showQuestion(it) {
     var q = it.q;
     var isRev = ss.mode === "review" || (ss.L && q.li !== ss.L.index) || it.retry;
-    var tag = ss.mode === "review" ? "Revisão" : (it.retry ? "Tente de novo" : (ss.L && q.li !== ss.L.index ? "Revisão" : ""));
+    var tag = ss.mode === "review" ? (q.id.indexOf("pv.") === 0 ? "Prova real" : "Revisão") : (it.retry ? "Tente de novo" : (ss.L && q.li !== ss.L.index ? "Revisão" : ""));
     var head = tag ? '<span class="tag rev">🔁 ' + tag + "</span>" : (q.tg ? '<span class="tag">' + q.tg + "</span>" : "");
     if (ss.sim) head = '<span class="tag">' + q.tg + " · " + (ss.resolved + 1) + "/" + ss.total + "</span>";
     ctx = { phase: "answer", sel: null };
