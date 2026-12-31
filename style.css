@@ -79,6 +79,11 @@ h1, h2, h3 { font-family: var(--serif); letter-spacing: -.01em; }
 .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-family: var(--serif); }
 .hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
 .hero-stats div { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 8px 10px; backdrop-filter: blur(4px); }
+.hero-stats .stat-btn { cursor: pointer; transition: background .15s, transform .1s; } .hero-stats .stat-btn:hover { background: rgba(255,255,255,.24); } .hero-stats .stat-btn:active { transform: scale(.97); }
+.dom-p { color: var(--mute); font-size: 14px; margin: 8px 0 12px; }
+.dom-wrap { max-height: 52vh; overflow: auto; margin-bottom: 14px; padding-right: 4px; }
+.dom-h { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--c); display: flex; justify-content: space-between; gap: 8px; } .dom-h small { color: var(--mute); }
+.dom-l { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; } .dom-l li { margin: 4px 0; }
 .hero-stats b { display: block; font-size: 20px; font-family: var(--serif); line-height: 1.1; }
 .hero-stats span { font-size: 11.5px; opacity: .88; line-height: 1.2; display: block; }
 .legend { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

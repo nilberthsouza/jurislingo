@@ -104,7 +104,7 @@
       '<div class="ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="33"/><circle class="fg" cx="40" cy="40" r="33" stroke-dasharray="' + C.toFixed(1) +
       '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><b>' + pct + "%</b></div></div>" +
       '<div class="hero-stats"><div><b>' + doneN + "/" + tr.lessons.length + "</b><span>lições concluídas</span></div>" +
-      "<div><b>" + mastered + "</b><span>questões dominadas</span></div>" +
+      '<div class="stat-btn" data-dom="1" role="button" tabindex="0" title="Ver as questões dominadas"><b>' + mastered + "</b><span>questões dominadas ›</span></div>" +
       "<div><b>" + dueT + "</b><span>para revisar</span></div></div>" +
       '<div class="legend" title="Cada vez que você conclui uma lição, ela sobe de nível"><span><i class="dot"></i>1 Fundamentos</span><span><i class="dot l2"></i>2 Casos</span>' +
       '<span><i class="dot l3"></i>3 Escrita</span><span><i class="dot l4"></i>4 Maestria</span><span><i class="dot l5"></i>5 Simulado</span></div>';
@@ -187,6 +187,25 @@
       '<div class="sh-actions"><button class="ghost" id="shClose">Agora não</button><button class="main" id="shGo" data-l="' + li + '">' + (runs === 0 ? "Começar" : lv === 5 ? "Fazer simulado" : "Continuar") + "</button></div>";
     sh.showModal();
   }
+  function masteredList(tr) {
+    return Object.keys(S.q).filter(function (id) { return qmap[id] && qmap[id].trackId === tr.id && S.q[id].b >= 4; }).map(function (id) { return qmap[id]; });
+  }
+  function openMastered() {
+    var tr = track(), list = masteredList(tr), sh = $("sheet");
+    var groups = {};
+    list.forEach(function (q) { var k = q.li >= 0 ? q.li : 99; (groups[k] = groups[k] || []).push(q); });
+    var body = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).map(function (k) {
+      var title = k === 99 ? "Provas reais" : "Lição " + (k + 1) + ": " + tr.lessons[k].t;
+      return '<h4 class="dom-h">' + esc(title) + " <small>" + groups[k].length + "</small></h4><ul class=\"dom-l\">" + groups[k].map(function (q) {
+        return "<li>" + esc(q.label.length > 110 ? q.label.slice(0, 110) + "…" : q.label) + "</li>";
+      }).join("") + "</ul>";
+    }).join("");
+    sh.innerHTML = '<div class="eyebrow">' + esc(tr.name) + "</div><h3>Questões dominadas (" + list.length + ")</h3>" +
+      '<p class="dom-p">Questões que você acertou várias vezes seguidas e que já estão nas caixas mais altas da repetição espaçada. Elas voltam só de vez em quando.</p>' +
+      (list.length ? '<div class="dom-wrap">' + body + "</div>" : '<p class="dom-p"><b>Ainda nenhuma.</b> Acerte uma questão em lições e revisões diferentes até ela subir de caixa.</p>') +
+      '<div class="sh-actions"><button class="main" id="shClose">Fechar</button></div>';
+    sh.showModal();
+  }
   $("sheet").addEventListener("click", function (e) {
     if (e.target === $("sheet")) $("sheet").close();
     var go = e.target.closest("#shGo"), cl = e.target.closest("#shClose");
@@ -197,6 +216,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-t]");
     if (t && $("tabs").contains(t)) { S.track = t.dataset.t; save(); renderHome(); return; }
+    if (e.target.closest("[data-dom]")) { openMastered(); return; }
     var n = e.target.closest(".node");
     if (n && $("path").contains(n)) {
       var tr = track(), li = +n.dataset.l;
