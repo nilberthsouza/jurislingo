@@ -333,6 +333,15 @@
     setFoot("", "", "Entendi", false);
   }
 
+  document.addEventListener("click", function (e) {
+    var h = e.target.closest(".hint-blur");
+    if (h) h.classList.add("on");
+  });
+  document.addEventListener("keydown", function (e) {
+    var h = e.target.closest && e.target.closest(".hint-blur");
+    if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); h.classList.add("on"); }
+  });
+
   function showQuestion(it) {
     var q = it.q;
     var isRev = ss.mode === "review" || (ss.L && q.li !== ss.L.index) || it.retry;
@@ -362,7 +371,7 @@
       }).join("");
       $("pBody").innerHTML = q.kind === "write"
         ? head + "<h2>" + esc(q.title) + '</h2><div class="prompt">' + esc(q.body) + '</div><div class="prompt cloze writeline">' + h + "</div>" +
-          '<p class="hint">' + esc(q.hint) + ". Acentos e maiúsculas não importam.</p>"
+          '<p class="hint"><span class="hint-blur" role="button" tabindex="0" title="Toque para ver a dica">' + esc(q.hint) + "</span> <span class=\"hint-note\">Toque para revelar a dica. Acentos e maiúsculas não importam.</span></p>"
         : head + "<h2>" + esc(q.title) + '</h2><div class="prompt cloze">' + h + "</div>" +
           '<p class="hint">Digite o termo exato. Acentos e maiúsculas não importam.</p>';
       setFoot("", "", "Verificar", true);
