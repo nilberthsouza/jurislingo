@@ -46,7 +46,7 @@ for (const tr of TR) tr.lessons.forEach((L) => {
     });
   });
 });
-console.log(`lacunas cuja resposta ainda não aparece na teoria (níveis 1-4): ${gaps}`);
+if (gaps) bad(`${gaps} lacunas cobram resposta que nenhum cartão apresentou (níveis 1-4)`);
 let total = 0;
 for (const tr of TR) {
   if (tr.lessons.length < 10) bad(tr.name + " tem menos de 10 lições");

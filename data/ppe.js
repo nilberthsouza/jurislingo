@@ -20,7 +20,7 @@ window.TRACKS.push({
         ["Publicidade", "Os atos processuais são públicos, com restrição possível para defesa da intimidade ou do interesse social."],
         ["Livre convencimento motivado", "O juiz aprecia livremente a prova, mas deve fundamentar a decisão."],
         ["Juiz das garantias", "Responsável pelo controle da legalidade da investigação e pela salvaguarda dos direitos do investigado, distinto do juiz que julga o mérito."],
-        ["Tempus regit actum", "A lei processual penal aplica-se desde logo, sem prejuízo da validade dos atos já realizados."]
+        ["Tempus regit actum", "A lei processual penal aplica-se imediatamente, desde logo, sem prejuízo da validade dos atos já realizados."]
       ],
       c: [
         "No sistema [[acusatório]], as funções de acusar, defender e julgar são separadas.",
@@ -38,7 +38,7 @@ window.TRACKS.push({
         ["Caráter inquisitivo", "No inquérito não há contraditório nem ampla defesa em sentido formal."],
         ["Caráter escrito", "Todas as peças do inquérito são reduzidas a escrito ou datilografadas e rubricadas pela autoridade."],
         ["Sigilo do inquérito", "A autoridade assegura o sigilo necessário, mas o advogado tem acesso aos elementos já documentados (Súmula Vinculante 14)."],
-        ["Dispensabilidade", "A ação penal pode ser proposta sem inquérito, se houver elementos suficientes."],
+        ["Dispensabilidade", "O inquérito é dispensável para o oferecimento da denúncia: a ação penal pode ser proposta sem ele, se houver elementos suficientes."],
         ["Prazo do inquérito", "Preso: 10 dias, improrrogável; solto: 30 dias, prorrogável."],
         ["Notitia criminis", "Conhecimento do fato criminoso pela autoridade, de forma espontânea ou provocada."],
         ["Indiciamento", "Ato privativo do delegado, fundamentado, que aponta a autoria com base em análise técnico-jurídica."],
@@ -85,7 +85,7 @@ window.TRACKS.push({
       t: "Competência",
       i: [
         ["Competência material", "Definida pela natureza da infração: justiça comum, eleitoral ou militar."],
-        ["Competência territorial", "Em regra, é determinada pelo lugar em que se consumou a infração."],
+        ["Competência territorial", "Em regra, é determinada pelo lugar em que se consumou a infração (lugar da consumação)."],
         ["Foro do domicílio do réu", "Foro supletivo quando incerto o lugar da infração e, na ação privada exclusiva, a critério do querelante."],
         ["Competência funcional", "Distribuída conforme as fases do processo, o objeto do juízo ou o grau de jurisdição."],
         ["Prerrogativa de função", "Foro especial determinado pelo cargo, para crimes cometidos durante o exercício do cargo e em razão dele."],
@@ -115,7 +115,7 @@ window.TRACKS.push({
         ["Fonte independente", "Prova que, por si só, seguindo os trâmites típicos da investigação, seria capaz de conduzir ao fato probando."],
         ["Cadeia de custódia", "Conjunto de procedimentos que documentam a história cronológica do vestígio coletado."],
         ["Exame de corpo de delito", "É indispensável quando a infração deixa vestígios e não pode ser suprido pela confissão."],
-        ["Interrogatório", "É meio de defesa e prova, realizado ao final da instrução, com direito ao silêncio."],
+        ["Interrogatório", "É meio de defesa e prova, realizado ao final da instrução, como último ato, com direito ao silêncio."],
         ["Confissão", "É retratável e divisível, e avaliada em confronto com as demais provas."],
         ["Prova testemunhal", "Em regra, no procedimento ordinário, cada parte pode arrolar até 8 testemunhas."],
         ["Reconhecimento de pessoas", "Segue o art. 226 do CPP, com descrição prévia e colocação da pessoa ao lado de outras semelhantes."],
@@ -159,7 +159,7 @@ window.TRACKS.push({
     {
       t: "Medidas cautelares e liberdade",
       i: [
-        ["Medidas cautelares diversas da prisão", "Alternativas previstas no art. 319 do CPP, como comparecimento periódico, proibição de contato e monitoração eletrônica."],
+        ["Medidas cautelares diversas da prisão", "Alternativas previstas no art. 319 do CPP, como comparecimento periódico, proibição de contato e monitoração eletrônica. Devem observar a necessidade e a adequação (art. 282)."],
         ["Recolhimento domiciliar noturno", "Cautelar cabível quando o investigado tem residência e trabalho fixos."],
         ["Suspensão do exercício de função", "Cautelar aplicável quando há justo receio de utilização da função pública ou atividade econômica para a prática de infrações."],
         ["Internação provisória", "Cautelar para inimputável ou semi-imputável em crime com violência ou grave ameaça, havendo risco de reiteração."],
@@ -194,7 +194,7 @@ window.TRACKS.push({
         ["Transação penal", "Proposta do Ministério Público, nas infrações de menor potencial ofensivo, de pena restritiva de direitos ou multa sem processo."],
         ["Composição civil dos danos", "Acordo homologado entre autor e vítima que extingue a punibilidade em certas ações penais."],
         ["Suspensão condicional do processo", "Cabe nos crimes com pena mínima igual ou inferior a 1 ano, com período de prova de 2 a 4 anos."],
-        ["Acordo de não persecução penal", "Cabível em crimes sem violência ou grave ameaça, com pena mínima inferior a 4 anos, mediante confissão."],
+        ["Acordo de não persecução penal", "Cabível em crimes sem violência ou grave ameaça, com pena mínima inferior a 4 anos; exige que o investigado confesse formal e circunstanciadamente a infração."],
         ["Citação por edital", "Se o réu citado não comparece nem constitui defensor, suspendem-se o processo e o curso da prescrição."]
       ],
       c: [
@@ -212,7 +212,7 @@ window.TRACKS.push({
         ["Competência do Júri", "Crimes dolosos contra a vida, tentados ou consumados, e os conexos."],
         ["Princípios do Júri", "Plenitude de defesa, sigilo das votações, soberania dos veredictos e competência para crimes dolosos contra a vida."],
         ["Composição do Tribunal", "Juiz-presidente e 25 jurados sorteados, dos quais 7 formam o Conselho de Sentença."],
-        ["Pronúncia", "Decisão que submete o réu a julgamento pelo Júri, quando há prova da materialidade e indícios suficientes de autoria."],
+        ["Pronúncia", "Decisão que submete o réu a julgamento pelo Júri, quando há prova da materialidade e indícios suficientes de autoria; desafia recurso em sentido estrito."],
         ["Impronúncia", "O juiz não pronuncia por insuficiência de prova da materialidade ou de indícios de autoria; cabe apelação."],
         ["Absolvição sumária no Júri", "Decisão que encerra o processo quando provada a inexistência do fato ou outras hipóteses legais, impugnável por apelação."],
         ["Desclassificação", "O juiz reconhece crime diverso, de competência de outro juízo, para onde remete o processo."],

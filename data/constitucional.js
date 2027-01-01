@@ -10,14 +10,14 @@ window.TRACKS.push({
       t: "Poder constituinte e classificação",
       i: [
         ["Poder constituinte originário", "Elabora uma nova Constituição; é inicial, ilimitado juridicamente, autônomo e incondicionado."],
-        ["Poder constituinte reformador", "Altera o texto constitucional; é derivado, limitado e condicionado às regras do art. 60."],
+        ["Poder constituinte reformador", "Altera o texto constitucional; é derivado, limitado e condicionado às regras do art. 60. A emenda constitucional é aprovada em dois turnos, em cada Casa, por 3/5 (três quintos) dos membros."],
         ["Poder constituinte decorrente", "Permite aos Estados elaborar suas próprias Constituições estaduais."],
         ["Constituição rígida", "Só pode ser alterada por processo legislativo mais solene e dificultoso que o das leis ordinárias."],
         ["Constituição flexível", "Pode ser alterada pelo mesmo processo legislativo das leis ordinárias."],
         ["Constituição analítica", "Extensa, detalhista, trata de assuntos além do essencial sobre a organização do Estado."],
         ["Constituição sintética", "Breve, contém apenas princípios gerais e a estrutura básica do Estado."],
         ["Cláusulas pétreas", "Matérias que não podem ser abolidas por emenda constitucional (art. 60, §4º)."],
-        ["Recepção", "Norma anterior compatível com a nova Constituição é por ela acolhida."],
+        ["Recepção", "Norma anterior compatível com a nova Constituição é por ela acolhida (recepcionada)."],
         ["Mutação constitucional", "Alteração do sentido ou alcance da norma, sem modificação do texto."],
         ["Norma de eficácia contida", "Produz efeitos imediatos, mas a lei pode restringir seu alcance."],
         ["Norma de eficácia limitada", "Depende de regulamentação posterior para produzir plenamente seus efeitos."]
@@ -34,7 +34,7 @@ window.TRACKS.push({
     {
       t: "Princípios fundamentais",
       i: [
-        ["Soberania", "Primeiro fundamento da República (art. 1º, I): poder supremo do Estado e independência na ordem internacional."],
+        ["Soberania", "Primeiro fundamento da República (art. 1º, I): poder supremo do Estado e independência na ordem internacional. A República é formada pela união indissolúvel dos Estados, Municípios e do Distrito Federal."],
         ["Cidadania", "Fundamento da República (art. 1º, II), ligado à participação política do indivíduo."],
         ["Dignidade da pessoa humana", "Fundamento da República (art. 1º, III), base dos direitos fundamentais."],
         ["Valores sociais do trabalho e da livre iniciativa", "Fundamento da República previsto no art. 1º, IV."],

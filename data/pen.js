@@ -66,7 +66,7 @@ window.TRACKS.push({
         ["Superveniência de causa independente", "Exclui a imputação quando, por si só, produziu o resultado; os fatos anteriores são imputados a quem os praticou."],
         ["Omissão imprópria", "O agente tinha o dever jurídico de agir para evitar o resultado e responde por ele."],
         ["Agente garantidor", "Quem tem dever legal, assumiu a responsabilidade de impedir o resultado ou criou o risco com comportamento anterior."],
-        ["Crime material", "Exige a produção do resultado naturalístico para a consumação."],
+        ["Crime material", "Exige a produção do resultado naturalístico para a consumação. No crime preterdoloso, o agente tem dolo no antecedente (ex.: lesão) e culpa no consequente (ex.: morte)."],
         ["Crime formal", "Descreve o resultado naturalístico, mas dispensa sua ocorrência para a consumação."],
         ["Crime de mera conduta", "O tipo não descreve resultado naturalístico; basta a conduta."],
         ["Crime permanente", "A consumação se prolonga no tempo, como no sequestro."],
@@ -160,7 +160,7 @@ window.TRACKS.push({
       t: "Das penas",
       i: [
         ["Espécies de pena", "Privativas de liberdade, restritivas de direitos e multa."],
-        ["Detenção", "Pena privativa de liberdade cumprida em regime semiaberto ou aberto, salvo necessidade de regime fechado."],
+        ["Detenção", "Pena privativa de liberdade cumprida em regime semiaberto ou aberto, salvo necessidade de regime fechado. A reclusão, diferentemente, pode iniciar em regime fechado."],
         ["Regime inicial fechado", "Aplicável ao condenado a pena superior a 8 anos e ao reincidente."],
         ["Regime inicial semiaberto", "Cabe ao não reincidente com pena superior a 4 anos e não superior a 8."],
         ["Regime inicial aberto", "Cabe ao não reincidente com pena igual ou inferior a 4 anos."],
@@ -192,7 +192,7 @@ window.TRACKS.push({
         ["Decadência", "Perda do direito de queixa ou representação pelo decurso de 6 meses a contar da ciência da autoria."],
         ["Perempção", "Perda do direito de prosseguir na ação penal privada por inércia do querelante."],
         ["Perdão judicial", "Concedido pelo juiz nos casos previstos em lei; a sentença é declaratória e não gera reincidência (Súmula 18 do STJ)."],
-        ["Prescrição da pretensão punitiva", "Perda do poder de punir antes do trânsito em julgado; afasta todos os efeitos penais e extrapenais da condenação."],
+        ["Prescrição da pretensão punitiva", "Perda do poder de punir antes do trânsito em julgado; afasta todos os efeitos penais e extrapenais da condenação. Antes do trânsito em julgado, regula-se pelo máximo da pena em abstrato."],
         ["Prescrição da pretensão executória", "Ocorre após o trânsito em julgado e subsistem os efeitos secundários da condenação, como a reincidência."],
         ["Redução dos prazos prescricionais", "Reduzem-se pela metade quando o agente era menor de 21 anos ao tempo do crime ou maior de 70 na data da sentença."],
         ["Crimes imprescritíveis", "Racismo e a ação de grupos armados contra a ordem constitucional e o Estado Democrático."]
