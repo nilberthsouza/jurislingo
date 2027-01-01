@@ -80,7 +80,7 @@
         body: it[1], parts: [{ a: accepted(it[0]) }], hint: hintOf(it[0]), label: it[0], expl: it[0] + ": " + it[1] });
     });
     var C = cs.map(function (c, ci) {
-      var term = c[0], sit = c[1], full = term + ": " + c[2];
+      var term = c[0], sit = c[1], full = c[2].indexOf(term + ":") === 0 ? c[2] : term + ": " + c[2];
       var others = terms.filter(function (t) { return t !== term; });
       var r = rng(hstr(id + ".t" + ci));
       var wrong = shuffle(others, r)[0];

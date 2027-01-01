@@ -487,6 +487,7 @@
     if (ok) ss.resolved++; else ss.queue.push({ q: q, retry: true });
     progress();
     save();
+    var hp = document.querySelector(".hint"); if (hp && q.kind === "write") hp.style.display = "none";
     var fb = ok
       ? '<b class="t">✔ Correto!' + (first ? " +10 XP" : "") + "</b>" + (q.kind === "match" ? "" : esc(q.expl))
       : '<b class="t">✘ Não foi dessa vez</b>' + (q.kind === "cloze" || q.kind === "write"
