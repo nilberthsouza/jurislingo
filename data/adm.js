@@ -160,7 +160,7 @@ window.TRACKS.push({
       t: "Licitações (Lei 14.133/2021)",
       i: [
         ["Pregão", "Modalidade para aquisição de bens e serviços comuns; critério de menor preço ou maior desconto."],
-        ["Concorrência", "Modalidade para bens e serviços especiais e obras e serviços de engenharia, com critérios de julgamento variados."],
+        ["Concorrência", "Modalidade para bens e serviços especiais e obras e serviços de engenharia, com critérios de julgamento variados. Absorveu o convite e a tomada de preços, modalidades da Lei 8.666/93 extintas pela Lei 14.133/2021."],
         ["Concurso", "Modalidade para escolha de trabalho técnico, científico ou artístico, mediante prêmio ou remuneração."],
         ["Leilão", "Modalidade para alienação de bens imóveis ou de móveis inservíveis ou apreendidos, pelo critério do maior lance."],
         ["Diálogo competitivo", "Modalidade para objetos inovadores ou complexos, com diálogos prévios com licitantes selecionados."],

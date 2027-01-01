@@ -24,6 +24,29 @@ const qmap = E.buildAll(TR);
 
 let errors = 0;
 const bad = (m) => { errors++; console.log("ERRO:", m); };
+
+/* ordem: nada pode ser cobrado antes de o conceito ser apresentado no cartão (níveis 1 a 4) */
+const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+let gaps = 0;
+for (const tr of TR) tr.lessons.forEach((L) => {
+  for (const n of [1, 2, 3, 4]) L.levels[n].forEach((rd, g) => {
+    const taught = new Set(), txt = [];
+    L.rounds.slice(0, g + 1).forEach((r) => r.card.items.forEach((it) => { taught.add(it[0]); txt.push(nz(it[0] + " " + it[1])); }));
+    const all = txt.join(" ");
+    rd.qs.forEach((q) => {
+      const m = /\.([xtpy])(\d+)$/.exec(q.id);
+      if (m && q.label) {
+        const term = q.label.replace(/^(Caso|Exemplo de): /, "").replace(/^Exemplo de /, "");
+        if (!taught.has(term)) bad(`${q.id} (nível ${n}, rodada ${g + 1}) cobra «${term}» antes do cartão`);
+      }
+      if (q.kind === "cloze") {
+        const ok = q.parts.filter((p) => p.a).every((p) => { const a = nz(p.a[0]); return all.indexOf(a.length > 5 ? a.slice(0, a.length - 2) : a) >= 0; });
+        if (!ok) gaps++;
+      }
+    });
+  });
+});
+console.log(`lacunas cuja resposta ainda não aparece na teoria (níveis 1-4): ${gaps}`);
 let total = 0;
 for (const tr of TR) {
   if (tr.lessons.length < 10) bad(tr.name + " tem menos de 10 lições");

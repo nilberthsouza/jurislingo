@@ -100,10 +100,9 @@
       };
     });
     var cm = [];
-    for (var gi = 0; gi * 3 < cs.length; gi++) {
-      var grp = cs.slice(gi * 3, gi * 3 + 3);
-      if (grp.length < 2) continue;
-      cm.push(mk({ id: id + ".n" + gi, kind: "match", tg: "🎯 Caso prático", title: "Associe cada conceito à situação que o exemplifica",
+    function caseMatch(gi, grp) {
+      if (grp.length < 2) return;
+      cm[gi] = (mk({ id: id + ".n" + gi, kind: "match", tg: "🎯 Caso prático", title: "Associe cada conceito à situação que o exemplifica",
         pairs: grp.map(function (c) { return [c[0], c[1]]; }), label: "Casos · " + L.t,
         expl: grp.map(function (c) { return c[0] + ": " + c[2]; }).join("\n") }));
     }
@@ -114,7 +113,7 @@
       for (var g = 0; g < G; g++) {
         var base = L.rounds[g], idxs = [];
         base.card.items.forEach(function (p) { idxs.push(tIdx[p[0]]); });
-        var mine = C.filter(function (c, ci) { return ci % G === g; });
+        var mine = C.filter(function (c) { return c.k === undefined ? false : idxs.indexOf(c.k) >= 0; });
         var cl = base.qs.filter(function (q) { return q.kind === "cloze"; });
         var mt = base.qs.filter(function (q) { return q.kind === "match"; });
         var mcs = idxs.map(function (k, j) { return qmap[id + (j % 2 ? ".b" : ".a") + k]; });
@@ -123,8 +122,10 @@
 
         var q2 = [];
         mine.forEach(function (c) { q2.push(c.mc, c.tf, c.app); });
+        caseMatch(g, mine.map(function (c) { return [c.term, c.sit, c.ex]; }).slice(0, 3));
         if (cm[g]) q2.push(cm[g]);
-        L.levels[2].push({ card: ccard, qs: q2.concat(cl) });
+        q2 = q2.concat(cl);
+        L.levels[2].push(mine.length ? { card: ccard, qs: q2 } : { card: base.card, qs: q2.length ? q2 : base.qs });
 
         var q3 = mcs.concat(mt);
         if (mine[0]) q3.push(mine[0].mc);
@@ -200,6 +201,8 @@
     L.all = Object.keys(seen).length;
   }
 
+  function normTxt(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
   function buildAll(tracks) {
     var qmap = {};
     tracks.forEach(function (tr) {
@@ -210,6 +213,14 @@
         var n = L.i.length, G = Math.ceil(n / 4);
         L.rounds = [];
         L.count = 0;
+        var clozeRound = L.c.map(function (text) {   // rodada em que a teoria de cada lacuna já foi apresentada
+          var ans = parseCloze(text).filter(function (p) { return p.a; }).map(function (p) { return normTxt(p.a[0]); });
+          for (var gg = 0; gg < G; gg++) {
+            var seenTxt = normTxt(L.i.slice(0, gg * 4 + 4).map(function (it) { return it[0] + " " + it[1]; }).join(" "));
+            if (ans.every(function (a) { return seenTxt.indexOf(a.length > 5 ? a.slice(0, a.length - 2) : a) >= 0; })) return gg;
+          }
+          return G - 1;
+        });
         for (var g = 0; g < G; g++) {
           var idxs = [];
           for (var k = g * 4; k < Math.min(n, g * 4 + 4); k++) idxs.push(k);
@@ -242,7 +253,7 @@
             });
           }
           L.c.forEach(function (text, ci) {
-            if (ci % G !== g) return;
+            if (clozeRound[ci] !== g) return;
             var parts = parseCloze(text);
             qs.push({
               id: L.id + ".c" + ci, kind: "cloze", trackId: tr.id, li: li,
