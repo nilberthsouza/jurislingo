@@ -37,7 +37,7 @@ window.TRACKS.push({
         ["Poder hierárquico", "Escalonamento de órgãos e agentes com relação de subordinação: permite ordenar, coordenar, controlar e corrigir condutas."],
         ["Poder disciplinar", "Permite apurar infrações e punir servidores e particulares ligados à Administração por vínculo especial."],
         ["Poder regulamentar", "Edição de decretos e regulamentos para a fiel execução das leis (art. 84, IV, CF)."],
-        ["Poder de polícia", "Restringe e condiciona o uso e gozo de bens, atividades e direitos em benefício do interesse coletivo."],
+        ["Poder de polícia", "Restringe e condiciona o uso e gozo de bens, atividades e direitos em benefício do interesse coletivo. Atributos: discricionariedade, autoexecutoriedade e coercibilidade."],
         ["Poder vinculado", "A lei não deixa margem de escolha: preenchidos os requisitos, o agente deve praticar o ato."],
         ["Poder discricionário", "A lei confere margem de escolha, dentro dos limites legais, quanto à conveniência e oportunidade."],
         ["Delegação", "Transferência de parte das atribuições a outro órgão ou agente, revogável a qualquer tempo."],
@@ -112,10 +112,10 @@ window.TRACKS.push({
         ["Centralização", "Atuação direta do Estado, por meio de seus órgãos, que não têm personalidade jurídica própria (Administração direta)."],
         ["Descentralização", "Transferência de atribuições a pessoa jurídica distinta, por outorga ou delegação."],
         ["Desconcentração", "Distribuição interna de competências dentro da mesma pessoa jurídica, mediante criação de órgãos."],
-        ["Autarquia", "Pessoa jurídica de direito público, criada por lei específica, para executar serviços típicos de Estado."],
+        ["Autarquia", "Pessoa jurídica de direito público, criada por lei específica, para executar serviços típicos de Estado. Sofre controle de tutela (supervisão ministerial), de natureza finalística, exercido pela Administração direta."],
         ["Fundação pública", "Patrimônio personalizado destinado a fim social; sua área de atuação é definida por lei complementar."],
         ["Empresa pública", "Pessoa jurídica de direito privado, com capital exclusivamente público, em qualquer forma societária."],
-        ["Sociedade de economia mista", "Pessoa jurídica de direito privado, constituída sob a forma de S.A., com maioria do capital votante público."],
+        ["Sociedade de economia mista", "Pessoa jurídica de direito privado, constituída sob a forma de sociedade anônima (S.A.), com maioria do capital votante público."],
         ["Órgão público", "Centro de competências sem personalidade jurídica própria, integrante de uma pessoa jurídica."],
         ["Agência reguladora", "Autarquia em regime especial, que regula e fiscaliza setores, como energia e telecomunicações."],
         ["Consórcio público", "Associação entre entes federativos para a gestão associada de serviços públicos (Lei 11.107/2005)."],
@@ -134,7 +134,7 @@ window.TRACKS.push({
     {
       t: "Agentes públicos e Lei 8.112/90",
       i: [
-        ["Cargo público", "Conjunto de atribuições e responsabilidades previstas na estrutura organizacional, cometidas a um servidor."],
+        ["Cargo público", "Conjunto de atribuições e responsabilidades previstas na estrutura organizacional, cometidas a um servidor. O provimento originário (primeira investidura) se dá somente por nomeação; os demais são derivados."],
         ["Posse", "Ato que investe o servidor no cargo; deve ocorrer em até 30 dias da publicação do ato de provimento."],
         ["Exercício", "Início do desempenho das atribuições; prazo de 15 dias contados da posse."],
         ["Estabilidade", "Adquirida após 3 anos de efetivo exercício em cargo efetivo, com avaliação especial de desempenho (art. 41, CF)."],
@@ -170,7 +170,7 @@ window.TRACKS.push({
         ["Sistema de Registro de Preços", "Conjunto de procedimentos para registro formal de preços destinados a contratações futuras."],
         ["PNCP", "Portal Nacional de Contratações Públicas, para divulgação centralizada e obrigatória dos atos."],
         ["Declaração de inidoneidade", "Sanção mais grave: impede licitar e contratar por prazo de 3 a 6 anos."],
-        ["Agente de contratação", "Servidor designado para tomar decisões, acompanhar o trâmite e conduzir a licitação."]
+        ["Agente de contratação", "Servidor designado para tomar decisões, acompanhar o trâmite e conduzir a licitação, cujas fases seguem a ordem: julgamento das propostas e só depois habilitação (regra da Lei 14.133)."]
       ],
       c: [
         "A Nova Lei de Licitações e Contratos é a Lei nº [[14.133]]/2021.",
